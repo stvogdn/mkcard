@@ -10,17 +10,21 @@ class TestIntegration:
     """Integration tests for complete workflows."""
 
     def test_load_rossmoor_example(self):
-        """Test that we can load the Rossmoor example YAML."""
-        rossmoor_yaml = Path(__file__).parent.parent / "data" / "Rossmoor" / "card.yaml"
-        if rossmoor_yaml.exists():
-            content = rossmoor_yaml.read_text()
-            result = _mini_yaml(content)
-            # Should have all required fields
-            assert "image" in result
-            assert "message" in result
-            assert "output" in result
-            # Specific Rossmoor values
-            assert result["title"] == "Rossmoor Christmas card"
+        """Test that the committed Rossmoor example still parses."""
+        rossmoor_yaml = Path(__file__).parent.parent / "examples" / "rossmoor" / "card.yaml"
+        # no existence guard: the example is tracked, so its absence is a failure
+        assert rossmoor_yaml.is_file(), f"missing committed example: {rossmoor_yaml}"
+        content = rossmoor_yaml.read_text()
+        result = _mini_yaml(content)
+        # Should have all required fields
+        assert "image" in result
+        assert "message" in result
+        assert "output" in result
+        # Specific Rossmoor values
+        assert result["image"] == "el_with_balloon_2.png"
+        assert result["title"] == "Rossmoor Christmas card"
+        assert result["output"] == "card-rossmoor-from-yaml.pdf"
+        assert result["message"].startswith("Merry Christmas")
 
     def test_yaml_to_float_conversion(self):
         """Test that margin values can be converted to float."""
