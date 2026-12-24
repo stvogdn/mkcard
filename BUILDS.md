@@ -52,3 +52,39 @@ Both distributions include:
   - `__init__.py` — package initialization
 - **Console script entry point**: `mkcard` command available in PATH
 - **Metadata**: version, dependencies, author information
+
+## Building the macOS executable
+
+The shipped `mkcard` binary is a PyInstaller one-file build of
+`src/mkcard/mkcard.py`, driven by the tracked `mkcard.spec`:
+
+```bash
+uv sync                                            # installs the build group
+uv run pyinstaller --clean --noconfirm mkcard.spec  # -> dist/mkcard
+dist/mkcard --help                                 # smoke test
+```
+
+The spec targets the architecture of the machine that runs it, so an
+arm64 build must be made on Apple silicon. Chrome or Chromium is still
+required at runtime; it is not bundled.
+
+## Cutting a release
+
+The tests run on every push through GitHub Actions (`.github/workflows/ci.yml`),
+so tag only a commit whose CI run is green:
+
+```bash
+git push origin main && gh run list --limit 1      # confirm success
+git tag -a v0.1.0 -m "mkcard 0.1.0" && git push origin v0.1.0
+```
+
+Release assets:
+
+- `mkcard` — the PyInstaller executable from `dist/`
+- `mkcard-0.1.0-py3-none-any.whl`, `mkcard-0.1.0.tar.gz` — from `uv build`
+- `mkcard-0.1.0-macos-dist.tar.gz` — the `dist/` bundle with `install.sh`,
+  `INSTALL.md` and `README.md`
+
+Bump `version` in `pyproject.toml` before tagging; the version string in the
+wheel, the sdist and the release tag must agree.
+
