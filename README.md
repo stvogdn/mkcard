@@ -92,13 +92,14 @@ The executable renders PDFs using Chrome/Chromium's headless mode. You need one 
 brew install chromium  # or: brew install google-chrome
 ```
 
-**Optional dependencies:**
+**Dependencies:**
 
+- `Pillow` — declared in `pyproject.toml`, used for the image dpi report and bundled
+  into the macOS executable by the PyInstaller build
 - `pdfinfo` / `pdftoppm` from poppler for `--check` option (PDF verification)
   ```bash
   brew install poppler
   ```
-- Pillow for image DPI reporting (included automatically)
 - PyYAML optional — a built-in parser handles the schema when PyYAML is absent
 
 **Python:**

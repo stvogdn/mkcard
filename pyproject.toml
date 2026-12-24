@@ -1,13 +1,15 @@
 [project]
 name = "mkcard"
-version = "0.1.0"
+version = "0.1.1"
 description = "Make 4.25 x 5.5 quad fold card"
 readme = "README.md"
 authors = [
     { name = "Steve Ogden", email = "steve@sjosjc.com" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "pillow>=11",
+]
 
 [dependency-groups]
 dev = [
