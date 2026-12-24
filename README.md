@@ -120,6 +120,5 @@ src/mkcard/
   mkcard.py     the generator
   foldsim.py    fold simulator: mkcard-foldsim card.pdf [--folds h:top:back,v:left:front]
   __init__.py   package initialization
-data/
-  Rossmoor/     worked example: card.yaml, image, PDF, HOW-TO-PRINT.txt, review image
+examples/rossmoor/   worked example: card.yaml, cover photo, review image, HOW-TO-PRINT.txt
 ```

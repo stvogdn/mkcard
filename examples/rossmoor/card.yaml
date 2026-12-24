@@ -1,0 +1,14 @@
+# Christmas card definition — run: mkcard card.yaml --notes --check
+image: el_with_balloon_2.png
+title: Rossmoor Christmas card
+message: |
+  Merry Christmas
+  from the mean streets
+  of Rossmoor
+output: card-rossmoor-from-yaml.pdf
+fit: cover
+margin: 0.5          # half-inch white border on all four sides
+frame: false
+accent: "#A8302F"
+ornament: heart
+text_size: 17
