@@ -12,9 +12,11 @@ wheels/
 
 # Project files
 /data
-*.spec
+# mkcard.spec is the PyInstaller recipe for the shipped macOS binary, so keep it
 .coverage
 .pytest_cache/
 htmlcov/
 *.lock
+# but the uv lock file is the reproducibility record for CI, so keep it
+!uv.lock
 
