@@ -46,7 +46,10 @@ YAML:
 from __future__ import annotations
 
 import argparse
+import contextlib
 import html
+import importlib.util
+import io
 import os
 import re
 import shutil
@@ -281,6 +284,61 @@ def image_report(path: Path, margin: float = 0.0) -> str:
     return f"image {w}x{h}px -> ~{dpi} dpi on the cover ({note})"
 
 
+class FoldCheckUnavailable(RuntimeError):
+    """The fold simulator cannot run here; the message says why."""
+
+
+def foldsim_path() -> Path | None:
+    """Locate foldsim.py beside the running code, in a frozen bundle, or beside the binary.
+
+    Three layouts have to work: a source checkout (module directory), a PyInstaller
+    one-file build (files unpacked under sys._MEIPASS), and a binary someone dropped next
+    to an unpacked copy.
+    """
+    candidates = [Path(__file__).with_name("foldsim.py")]
+    meipass = getattr(sys, "_MEIPASS", "")
+    if meipass:
+        candidates.append(Path(meipass) / "foldsim.py")
+    candidates.append(Path(sys.executable).with_name("foldsim.py"))
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def fold_check(pdf_path: Path) -> str:
+    """Run the fold simulation in-process and return its report.
+
+    In-process on purpose: the previous version shelled out to
+    `sys.executable foldsim.py ...`, which cannot work in a frozen build — there
+    sys.executable is mkcard itself, and __file__ points into the extraction directory,
+    so the check silently reported "foldsim.py not found" no matter what was installed.
+
+    Raises FoldCheckUnavailable rather than returning an empty string: a missing module
+    used to be swallowed, which is how --check stayed broken without anyone noticing.
+    """
+    sim = foldsim_path()
+    if sim is None:
+        raise FoldCheckUnavailable("foldsim.py is not part of this build or checkout")
+    spec = importlib.util.spec_from_file_location("_mkcard_foldsim", sim)
+    if spec is None or spec.loader is None:      # pragma: no cover - defensive
+        raise FoldCheckUnavailable(f"cannot load {sim}")
+    module = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(module)
+    except ImportError as exc:
+        raise FoldCheckUnavailable(f"foldsim could not load: {exc}") from exc
+    folds = ",".join(":".join(f) for f in (FOLD_F1, FOLD_F2))
+    buffer = io.StringIO()
+    with contextlib.redirect_stdout(buffer):
+        module.main([str(pdf_path), "--folds", folds])
+    return buffer.getvalue().strip()
+
+
+class FoldCheckUnavailable(RuntimeError):
+    """The fold simulator cannot run here; the message says why."""
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Build a foldable 4.25x5.5 card PDF from YAML.")
     ap.add_argument("yaml", type=Path, help="card description, e.g. card.yaml")
@@ -323,14 +381,12 @@ def main(argv=None) -> int:
     print(f"  layout: cover = top-left quadrant (pre-rotated), message = bottom-right")
 
     if args.check:
-        sim = Path(__file__).with_name("foldsim.py")
-        if not sim.exists():
-            print("  (foldsim.py not found; skipping fold check)")
+        try:
+            report = fold_check(out)
+        except FoldCheckUnavailable as exc:
+            print(f"  fold check skipped: {exc}")
         else:
-            folds = ",".join(":".join(f) for f in (FOLD_F1, FOLD_F2))
-            res = subprocess.run([sys.executable, str(sim), str(out), "--folds", folds],
-                                 capture_output=True, text=True)
-            print("  fold check:\n" + "\n".join("    " + ln for ln in res.stdout.strip().splitlines()))
+            print("  fold check:\n" + "\n".join("    " + ln for ln in report.splitlines()))
 
     if args.notes:
         notes = out.with_name("HOW-TO-PRINT.txt")
