@@ -68,6 +68,12 @@ The spec targets the architecture of the machine that runs it, so an
 arm64 build must be made on Apple silicon. Chrome or Chromium is still
 required at runtime; it is not bundled.
 
+`mkcard.spec` also bundles `foldsim.py` as data and lists `PIL.ImageChops` and
+`PIL.ImageStat` as hidden imports. Both are needed for `--check` in the frozen
+build: `mkcard` loads foldsim.py with importlib from the unpacked bundle, so
+PyInstaller cannot see foldsim's own imports and will otherwise ship a binary
+that dies with `cannot import name 'ImageStat'`.
+
 ## Cutting a release
 
 The tests run on every push through GitHub Actions (`.github/workflows/ci.yml`),
