@@ -1,0 +1,37 @@
+[project]
+name = "mkcard"
+version = "0.1.0"
+description = "Make 4.25 x 5.5 quad fold card"
+readme = "README.md"
+authors = [
+    { name = "Steve Ogden", email = "steve@sjosjc.com" }
+]
+requires-python = ">=3.14"
+dependencies = []
+
+[project.scripts]
+mkcard = "mkcard.mkcard:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = "test_*.py"
+python_classes = "Test*"
+python_functions = "test_*"
+addopts = "-v --tb=short"
+
+[tool.coverage.run]
+source = ["src/mkcard"]
+branch = true
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+]

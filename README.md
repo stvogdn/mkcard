@@ -1,0 +1,125 @@
+# mkcard — YAML → foldable greeting card PDF
+
+One US Letter sheet, printed on one side, folded twice → a 4.25 × 5.5 card with an
+image on the front and a message inside.
+
+## Installation
+
+**macOS Standalone Executable:**
+
+Download the `mkcard` executable from `dist/mkcard` and install it:
+
+```bash
+# Copy to system PATH (requires admin for /usr/local/bin)
+sudo cp dist/mkcard /usr/local/bin/
+
+# Or to your user bin directory (no admin needed)
+mkdir -p ~/.local/bin
+cp dist/mkcard ~/.local/bin/
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+For detailed instructions, see `dist/INSTALL.md`.
+
+**Development:**
+
+For development, use `uv sync` to create a local virtual environment:
+
+```bash
+uv sync
+source .venv/bin/activate
+mkcard --help
+```
+
+## Usage
+
+```bash
+mkcard card.yaml                 # -> card.pdf beside the yaml
+mkcard card.yaml --check         # + verify which quadrant lands where
+mkcard card.yaml --print         # + send to the printer
+mkcard card.yaml --notes         # + write HOW-TO-PRINT.txt
+mkcard card.yaml --out /tmp/x.pdf --printer HP_Officejet_4500_G510g_m
+```
+
+## card.yaml
+
+```yaml
+image: ~/Desktop/photo.png    # required; ~ and paths relative to the yaml both work
+message: |                    # required; one centred line per line
+  Merry Christmas
+  from the mean streets
+  of Rossmoor
+output: rossmoor.pdf          # optional; default <yaml name>.pdf
+title: Rossmoor card          # optional; PDF title and print job name
+fit: cover                    # cover (fills the image box, crops) | contain (whole image)
+margin: 0.5                   # optional white border inside the panel, inches
+frame: false                  # optional hairline rule around an inset image
+focus: 50% 50%                # optional object-position, e.g. "50% 20%" for cover
+accent: "#A8302F"             # optional; ornament and last-line colour
+last_line_accent: true        # last line in accent italic (default true)
+ornament: heart               # heart | sparkle | none
+text_size: 17                 # message point size
+```
+
+## Fold this layout expects
+
+1. Printed side toward you; fold the TOP half back behind the bottom half.
+2. Fold the LEFT edge across to the right, toward yourself.
+
+Front: the image upright. Open once: the message on the inside right.
+
+The cover quadrant is printed rotated 180° at the top left — the first fold turns it
+upright. The message is printed normally at the bottom right. One printed side carries
+both faces, so no duplexing.
+
+## Requirements
+
+**Chrome or Chromium (required):**
+
+The executable renders PDFs using Chrome/Chromium's headless mode. You need one of:
+
+- **Google Chrome** (from https://www.google.com/chrome/)
+- **Chromium** (open source: https://www.chromium.org/)
+- **Microsoft Edge** (from https://www.microsoft.com/edge)
+- **Playwright Chromium** (automatically installed if you use the library):
+  ```bash
+  pip install playwright
+  playwright install chromium
+  ```
+
+**macOS users** - easiest option via Homebrew:
+```bash
+brew install chromium  # or: brew install google-chrome
+```
+
+**Optional dependencies:**
+
+- `pdfinfo` / `pdftoppm` from poppler for `--check` option (PDF verification)
+  ```bash
+  brew install poppler
+  ```
+- Pillow for image DPI reporting (included automatically)
+- PyYAML optional — a built-in parser handles the schema when PyYAML is absent
+
+**Python:**
+
+- Python 3.14+ (bundled in the macOS executable)
+
+## Image box
+
+`margin` insets the image inside the 4.25 × 5.5 panel; with `margin: 0.5` the image
+box is 3.25 × 4.5 in and the printed border measures 0.50 in on all four sides
+(verified on the render: 75/74/74/75 px at 150 dpi). With `fit: cover` the image fills
+that box and is cropped to it; with `fit: contain` the whole image fits inside it.
+The dpi report is calculated against the box, so insetting raises the effective dpi.
+
+## Files
+
+```
+src/mkcard/
+  mkcard.py     the generator
+  foldsim.py    fold simulator: mkcard-foldsim card.pdf [--folds h:top:back,v:left:front]
+  __init__.py   package initialization
+data/
+  Rossmoor/     worked example: card.yaml, image, PDF, HOW-TO-PRINT.txt, review image
+```
