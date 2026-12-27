@@ -59,7 +59,21 @@ accent: "#A8302F"             # optional; ornament and last-line colour
 last_line_accent: true        # last line in accent italic (default true)
 ornament: heart               # heart | sparkle | none
 text_size: 17                 # message point size
+credit: Created by mkcard.    # optional; small inverted line across the top of the
+                              # upper-right quadrant
 ```
+
+## The credit line
+
+`credit` prints one line, 7.5 pt, white on a dark band, centred across the full width of
+the upper-right quadrant, flush with the top edge of the sheet. It is uppercase and
+letter-spaced, so write it as ordinary sentence case.
+
+Worth knowing before you rely on it: **with the fold this layout expects, that quadrant
+ends up facing inward.** `--check` reports `back : blank` no matter what is printed
+there, because the card's back is the unprinted reverse of the paper. The credit is
+visible on the printed sheet and nowhere else on the finished card. Put anything that
+must be read on the card itself in the message, or in the inside-left panel.
 
 ## Fold this layout expects
 

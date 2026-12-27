@@ -42,6 +42,8 @@ YAML:
     last_line_accent: true            # last message line in accent italic (default true)
     ornament: heart                   # heart | sparkle | none  (default heart)
     text_size: 17                     # message point size (default 17)
+    credit: Created by mkcard.        # optional; small inverted line, centred across the
+                                      # top of the upper-right quadrant
 """
 from __future__ import annotations
 
@@ -172,6 +174,24 @@ def build_html(cfg: dict, image_uri: str) -> str:
     if margin < 0 or margin * 2 >= min(PANEL_W, PANEL_H):
         raise SystemExit("margin must be >= 0 and smaller than half the panel")
 
+    # the sheet's upper-right quadrant is blank in this fold, so it carries a small
+    # inverted credit line along its top edge
+    credit = str(cfg.get("credit", "") or "").strip()
+    if credit:
+        credit_html = ('<div class="panel credit-panel">'
+                       f'<div class="credit">{html.escape(credit)}</div></div>')
+        credit_css = f"""
+  .credit-panel {{ left: {PANEL_W}in; top: 0; }}
+  .credit {{ position: absolute; top: 0; left: 0; right: 0; height: 0.34in;
+            display: flex; align-items: center; justify-content: center;
+            padding: 0 0.3in; background: #24201C; color: #FFFFFF; text-align: center;
+            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+            font-size: 7.5pt; letter-spacing: 0.16em; text-transform: uppercase; }}
+"""
+    else:
+        credit_html = ""
+        credit_css = ""
+
     box_css = """
   .box { position: absolute; overflow: hidden; display: flex; align-items: center;
          justify-content: center; background: #fff; }
@@ -214,7 +234,7 @@ def build_html(cfg: dict, image_uri: str) -> str:
           line-height: 1.72; color: #24201C; letter-spacing: 0.004em; }}
   .accent {{ font-family: "Palatino", "Palatino Linotype", "Georgia", serif; font-style: italic;
              font-size: {text_size + 1}pt; color: {accent}; margin-top: 0.1in; }}
-{cover_css}</style>
+{cover_css}{credit_css}</style>
 </head>
 <body>
 <div class="sheet">
@@ -231,6 +251,8 @@ def build_html(cfg: dict, image_uri: str) -> str:
       {tail_html}
     </div>
   </div>
+  <!-- UPPER-RIGHT: blank in this fold; carries the optional inverted credit line -->
+  {credit_html}
 </div>
 </body>
 </html>
