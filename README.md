@@ -79,8 +79,9 @@ Seventeen to choose from:
 
 `heart` for love, `sparkle` for a general celebration, `star`/`tree`/`snowflake`/`bell`/
 `bauble` for winter, `gift`/`balloons` for birthdays, `flower`/`leaf`/`egg` for spring,
-`pumpkin` for autumn, `shamrock` for March, `moon` for a quiet night, `chalice` for a
-Unitarian Universalist card, and `none` to leave the panel bare. Names are
+`pumpkin` for autumn, `shamrock` for March, `moon` for a quiet night, `chalice` for a Unitarian Universalist
+card — a goblet under a flame split into two tongues, the way the symbol is drawn — and
+`none` to leave the panel bare. Names are
 case-insensitive; anything else exits with a list of the valid names.
 
 Each shape is hand-drawn SVG on a 40 × 40 viewBox in `ORNAMENTS`, so a new one is a
