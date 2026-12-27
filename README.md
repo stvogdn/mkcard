@@ -91,9 +91,18 @@ path plus a test entry — no artwork pipeline.
 and **upside down** — rotated 180°, so it reads correctly once that panel is turned over.
 Plain ink on white, same colour as the message; no background band.
 
-It sits 0.47 in below the top edge, not flush: inkjet printers cannot print that close to
-the paper edge — the HP OfficeJet 4500 clips anything inside about a quarter inch — so the
-line is kept clear of the unprintable margin. `CREDIT_TOP_IN` in `mkcard.py` sets it.
+It sits 0.75 in below the top edge by default, not flush: printers cannot print right up
+to the paper edge, and how far in the margin reaches varies by model and quality setting
+(the HP OfficeJet 4500 clips visibly more than its declared 1/8 in). Tune it per printer
+with `credit_top`, in inches:
+
+```yaml
+credit: Created by mkcard.
+credit_top: 0.9        # optional; default 0.75in from the sheet's top edge
+```
+
+If the line still fails to appear, raise `credit_top` in 1/8 in steps until it does — the
+number is a property of the printer, not of the card.
 
 That quadrant is **the back of the finished card**, and it arrives there rotated 180° —
 which is why the line is drawn upside down, so it reads upright on the back. A consequence

@@ -43,6 +43,8 @@ YAML:
     text_size: 17                     # message point size (default 17)
     credit: Created by mkcard.        # optional; small line, centred at the top of the
                                       # upper-right quadrant, printed upside down
+    credit_top: 0.75                  # optional; inches from the sheet's top edge,
+                                      # inside the printer's unprintable margin
 """
 from __future__ import annotations
 
@@ -56,7 +58,7 @@ import sys
 from glob import glob
 from pathlib import Path
 
-__version__ = "0.1.13"
+__version__ = "0.1.14"
 
 CHROME_CANDIDATES = [
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -70,10 +72,10 @@ CHROME_CANDIDATES = [
 
 PAGE = "8.5in 11in"
 PANEL_W, PANEL_H = 4.25, 5.5
-# Distance from the top edge of the sheet to the credit line. Inkjet printers cannot
-# print right up to the edge — the HP OfficeJet 4500 clips anything within about a
-# quarter inch — so the line starts below that margin rather than at 0.22in.
-CREDIT_TOP_IN = 0.47
+# Default distance from the top edge of the sheet to the credit line. Printers cannot
+# print right up to the edge and the margin differs by model and quality setting, so this
+# is only a safe default: `credit_top:` in the card YAML overrides it in inches.
+CREDIT_TOP_IN = 0.75
 # The fold this layout is drawn for. foldsim.py takes exactly this sequence when you want
 # to re-derive which quadrant lands where (see README); `--layout` spells it out from the
 # same constants, and the test suite pins the geometry that goes with it.
@@ -222,6 +224,17 @@ def build_html(cfg: dict, image_uri: str) -> str:
     ornament_html = (f'<svg class="orn" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">'
                      f'<g fill="{accent}" color="{accent}">{ornament}</g></svg>') if ornament else ""
 
+    raw_credit_top = cfg.get("credit_top", "")
+    if raw_credit_top in (None, ""):
+        credit_top = CREDIT_TOP_IN
+    else:
+        try:
+            credit_top = float(raw_credit_top)
+        except (TypeError, ValueError):
+            raise SystemExit(f"credit_top must be a number of inches, got {raw_credit_top!r}")
+        if not 0 <= credit_top < PANEL_H - 0.5:
+            raise SystemExit("credit_top must be >= 0 and leave room inside the panel")
+
     raw_margin = cfg.get("margin", 0)
     margin = float(raw_margin) if raw_margin not in (None, "") else 0.0
     if margin < 0 or margin * 2 >= min(PANEL_W, PANEL_H):
@@ -236,7 +249,7 @@ def build_html(cfg: dict, image_uri: str) -> str:
                        f'<div class="credit"><span>{html.escape(credit)}</span></div></div>')
         credit_css = f"""
   .credit-panel {{ left: {PANEL_W}in; top: 0; }}
-  .credit {{ position: absolute; top: {CREDIT_TOP_IN}in; left: 0; right: 0; text-align: center;
+  .credit {{ position: absolute; top: {credit_top}in; left: 0; right: 0; text-align: center;
             font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
             font-size: 7.5pt; color: #24201C; }}
   .credit span {{ display: inline-block; transform: rotate(180deg); }}

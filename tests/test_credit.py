@@ -4,6 +4,8 @@
 white-on-dark. These tests pin that, and pin the absence of any background band.
 """
 
+import pytest
+
 from mkcard.mkcard import CREDIT_TOP_IN, build_html
 
 IMAGE = "file:///tmp/x.png"
@@ -85,3 +87,39 @@ def test_credit_does_not_disturb_the_message_panel():
     assert 'class="panel text-panel"' in markup
     assert '<p class="msg">one</p>' in markup
     assert '<p class="accent">two</p>' in markup
+
+
+# ------------------------------------------------- where the line sits vertically
+
+def test_credit_uses_the_default_offset():
+    markup = html_for(credit="Created by mkcard.")
+    assert f"top: {CREDIT_TOP_IN}in" in markup
+
+
+def test_default_offset_clears_a_generous_printer_margin():
+    """Inkjet margins run to half an inch on some models; the default must clear that."""
+    assert CREDIT_TOP_IN >= 0.75
+
+
+def test_credit_top_overrides_the_offset():
+    markup = html_for(credit="Created by mkcard.", credit_top="1.1")
+    assert "top: 1.1in" in markup
+
+
+def test_credit_top_accepts_a_number_as_well_as_a_string():
+    from decimal import Decimal
+    assert "top: 0.9in" in html_for(credit="x", credit_top=0.9)
+    assert "top: 0.9in" in html_for(credit="x", credit_top=Decimal("0.9"))
+
+
+def test_credit_top_must_be_a_number():
+    with pytest.raises(SystemExit) as info:
+        html_for(credit="x", credit_top="half an inch")
+    assert "credit_top" in str(info.value)
+
+
+def test_credit_top_must_stay_inside_the_panel():
+    with pytest.raises(SystemExit):
+        html_for(credit="x", credit_top="9")
+    with pytest.raises(SystemExit):
+        html_for(credit="x", credit_top="-1")
