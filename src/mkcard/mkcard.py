@@ -61,6 +61,8 @@ import tempfile
 from glob import glob
 from pathlib import Path
 
+__version__ = "0.1.4"
+
 CHROME_CANDIDATES = [
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     "/Applications/Chromium.app/Contents/MacOS/Chromium",
@@ -364,6 +366,8 @@ class FoldCheckUnavailable(RuntimeError):
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Build a foldable 4.25x5.5 card PDF from YAML.")
     ap.add_argument("yaml", type=Path, help="card description, e.g. card.yaml")
+    ap.add_argument("--version", action="version", version=f"mkcard {__version__}",
+                    help="print the version and exit")
     ap.add_argument("--out", type=Path, help="override the PDF path")
     ap.add_argument("--check", action="store_true", help="verify the fold with foldsim.py")
     ap.add_argument("--print", dest="do_print", action="store_true", help="send it to the printer")

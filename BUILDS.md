@@ -91,6 +91,9 @@ Release assets:
 - `mkcard-0.1.0-macos-dist.tar.gz` — the `dist/` bundle with `install.sh`,
   `INSTALL.md` and `README.md`
 
-Bump `version` in `pyproject.toml` before tagging; the version string in the
-wheel, the sdist and the release tag must agree.
+Bump the version in two places before tagging — `pyproject.toml` and `__version__` in
+`src/mkcard/mkcard.py` (the frozen binary carries the module constant, because
+PyInstaller has no package metadata to read). `tests/test_version.py` fails when the two
+disagree, so CI catches a half-done bump. The version string in the wheel, the sdist,
+the release tag and `mkcard --version` must all agree.
 

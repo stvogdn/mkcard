@@ -39,6 +39,7 @@ mkcard card.yaml --check         # + verify which quadrant lands where
 mkcard card.yaml --print         # + send to the printer
 mkcard card.yaml --notes         # + write HOW-TO-PRINT.txt
 mkcard card.yaml --out /tmp/x.pdf --printer HP_Officejet_4500_G510g_m
+mkcard --version                 # print the version
 ```
 
 ## card.yaml
