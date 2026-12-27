@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/stvogdn/mkcard/actions/workflows/ci.yml/badge.svg)](https://github.com/stvogdn/mkcard/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CodeQL](https://github.com/stvogdn/mkcard/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/stvogdn/mkcard/security/code-scanning)
 
 One US Letter sheet, printed on one side, folded twice → a 4.25 × 5.5 card with an
 image on the front and a message inside.
