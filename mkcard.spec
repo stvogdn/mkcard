@@ -5,8 +5,8 @@ a = Analysis(
     ['src/mkcard/mkcard.py'],
     pathex=[],
     binaries=[],
-    datas=[('src/mkcard/foldsim.py', '.')],   # --check runs foldsim from the bundle
-    hiddenimports=['PIL.ImageChops', 'PIL.ImageStat'],
+    datas=[],
+    hiddenimports=[],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

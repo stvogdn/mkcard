@@ -35,7 +35,6 @@ mkcard --help
 
 ```bash
 mkcard card.yaml                 # -> card.pdf beside the yaml
-mkcard card.yaml --check         # + verify which quadrant lands where
 mkcard card.yaml --print         # + send to the printer
 mkcard card.yaml --notes         # + write HOW-TO-PRINT.txt
 mkcard card.yaml --out /tmp/x.pdf --printer HP_Officejet_4500_G510g_m
@@ -71,8 +70,8 @@ and **upside down** — rotated 180°, so it reads correctly once that panel is 
 Plain ink on white, same colour as the message; no background band.
 
 Worth knowing before you rely on it: **with the fold this layout expects, that quadrant
-ends up facing inward.** `--check` reports `back : blank` no matter what is printed
-there, because the card's back is the unprinted reverse of the paper. The credit is
+ends up facing inward.** Whatever is printed there lands on the inside face, because the
+card's back is the unprinted reverse of the paper. The credit is
 visible on the printed sheet and nowhere else on the finished card. Put anything that
 must be read on the card itself in the message, or in the inside-left panel.
 
@@ -86,6 +85,23 @@ Front: the image upright. Open once: the message on the inside right.
 The cover quadrant is printed rotated 180° at the top left — the first fold turns it
 upright. The message is printed normally at the bottom right. One printed side carries
 both faces, so no duplexing.
+
+Which quadrant lands where is fixed: front = top-left (pre-rotated), inside left =
+bottom-left, inside right = bottom-right, and the upper-right quadrant faces inward.
+That mapping is pinned by `tests/test_layout.py`, so a change that moves a panel or drops
+the rotation fails CI rather than surprising a print. `mkcard` deliberately does not
+re-derive it at runtime — an earlier `--check` flag rasterized the PDF and ran the
+simulator on every command to print the same four lines, which cost a rasterizer
+dependency and produced two bugs of its own.
+
+If the fold sequence itself ever has to change — say the credit line should end up on the
+card's back — re-derive the mapping from a checkout:
+
+```bash
+uv run python src/mkcard/foldsim.py card.pdf --folds h:top:back,v:left:front
+```
+
+`foldsim.py` ships in the repo, not in the binary.
 
 ## Requirements
 
@@ -111,9 +127,8 @@ brew install chromium  # or: brew install google-chrome
 
 - `Pillow` — declared in `pyproject.toml`, used for the image dpi report and bundled
   into the macOS executable by the PyInstaller build
-- poppler (`pdfinfo` / `pdftoppm`) is **optional**. `--check` rasterizes the page with
-  `pdftoppm` when it is installed and with `sips` (which ships with macOS) when it is
-  not; poppler only adds the page-count detail in the report
+- poppler (`pdfinfo`) is **optional**: without it the page box is read with macOS's
+  `sips`, so the report still says `Page size: 612 x 792 pts (letter)`
   ```bash
   brew install poppler   # optional
   ```
@@ -136,7 +151,8 @@ The dpi report is calculated against the box, so insetting raises the effective 
 ```
 src/mkcard/
   mkcard.py     the generator
-  foldsim.py    fold simulator: mkcard-foldsim card.pdf [--folds h:top:back,v:left:front]
+  foldsim.py    fold simulator, run from a checkout (not part of the binary):
+                uv run python src/mkcard/foldsim.py card.pdf --folds h:top:back,v:left:front
   __init__.py   package initialization
 examples/rossmoor/   worked example: card.yaml, cover photo, review image, HOW-TO-PRINT.txt
 ```

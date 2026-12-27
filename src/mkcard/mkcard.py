@@ -22,7 +22,6 @@ Fold to match this layout:
 
 Usage:
     ./mkcard.py card.yaml                 # -> card.pdf next to the yaml
-    ./mkcard.py card.yaml --check         # also verify the fold with foldsim.py
     ./mkcard.py card.yaml --print         # send it to the printer
     ./mkcard.py card.yaml --notes         # write a HOW-TO-PRINT.txt beside the pdf
 
@@ -48,20 +47,16 @@ YAML:
 from __future__ import annotations
 
 import argparse
-import contextlib
 import html
-import importlib.util
-import io
 import os
 import re
 import shutil
 import subprocess
 import sys
-import tempfile
 from glob import glob
 from pathlib import Path
 
-__version__ = "0.1.6"
+__version__ = "0.1.7"
 
 CHROME_CANDIDATES = [
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -75,7 +70,10 @@ CHROME_CANDIDATES = [
 
 PAGE = "8.5in 11in"
 PANEL_W, PANEL_H = 4.25, 5.5
-FOLD_F1, FOLD_F2 = ("h", "top", "back"), ("v", "left", "front")  # what this layout needs
+# The fold this layout is drawn for. Not used at runtime — foldsim.py takes exactly this
+# sequence when you want to re-verify which quadrant lands where (see README); the test
+# suite pins the geometry that goes with it.
+FOLD_F1, FOLD_F2 = ("h", "top", "back"), ("v", "left", "front")
 
 ORNAMENTS = {
     # 40x40 boxes, filled with the accent colour
@@ -317,110 +315,12 @@ def image_report(path: Path, margin: float = 0.0) -> str:
     return f"image {w}x{h}px -> ~{dpi} dpi on the cover ({note})"
 
 
-class FoldCheckUnavailable(RuntimeError):
-    """The fold simulator cannot run here; the message says why."""
-
-
-def foldsim_path() -> Path | None:
-    """Locate foldsim.py beside the running code, in a frozen bundle, or beside the binary.
-
-    Three layouts have to work: a source checkout (module directory), a PyInstaller
-    one-file build (files unpacked under sys._MEIPASS), and a binary someone dropped next
-    to an unpacked copy.
-    """
-    candidates = [Path(__file__).with_name("foldsim.py")]
-    meipass = getattr(sys, "_MEIPASS", "")
-    if meipass:
-        candidates.append(Path(meipass) / "foldsim.py")
-    candidates.append(Path(sys.executable).with_name("foldsim.py"))
-    for candidate in candidates:
-        if candidate.is_file():
-            return candidate
-    return None
-
-
-def page_image(pdf_path: Path, workdir: Path, dpi: int = 150) -> Path:
-    """Rasterize page 1 of a PDF to PNG for the fold simulator.
-
-    pdftoppm from poppler when it is installed, otherwise sips, which ships with
-    macOS — the point is that --check works on a Mac that has Chrome but no
-    poppler, and both produce the same page image (1275x1650 at 150 dpi for
-    letter). Raises FoldCheckUnavailable with an install hint when neither exists.
-    """
-    if shutil.which("pdftoppm"):
-        subprocess.run(["pdftoppm", "-r", str(dpi), "-png", "-f", "1", "-l", "1",
-                        str(pdf_path), str(workdir / "page")],
-                       check=True, capture_output=True)
-        produced = sorted(workdir.glob("page*.png"))
-        if not produced:
-            raise FoldCheckUnavailable("pdftoppm produced no page image")
-        return produced[0]
-    if shutil.which("sips"):
-        target = workdir / "page-1.png"
-        width = round(2 * PANEL_W * dpi)
-        res = subprocess.run(["sips", "-s", "format", "png",
-                              "--resampleWidth", str(width), str(pdf_path),
-                              "--out", str(target)], capture_output=True, text=True)
-        if res.returncode != 0 or not target.is_file():
-            detail = (res.stderr or res.stdout).strip().splitlines()
-            raise FoldCheckUnavailable(
-                f"sips could not rasterize the PDF: {detail[-1] if detail else 'no output'}")
-        return target
-    raise FoldCheckUnavailable(
-        "no PDF rasterizer on this machine: install poppler (brew install poppler) "
-        "for pdftoppm")
-
-
-def fold_check(pdf_path: Path) -> str:
-    """Run the fold simulation in-process and return its report.
-
-    In-process on purpose: the previous version shelled out to
-    `sys.executable foldsim.py ...`, which cannot work in a frozen build — there
-    sys.executable is mkcard itself, and __file__ points into the extraction directory,
-    so the check silently reported "foldsim.py not found" no matter what was installed.
-
-    Raises FoldCheckUnavailable rather than returning an empty string: a missing module
-    used to be swallowed, which is how --check stayed broken without anyone noticing.
-    """
-    sim = foldsim_path()
-    if sim is None:
-        raise FoldCheckUnavailable("foldsim.py is not part of this build or checkout")
-    spec = importlib.util.spec_from_file_location("_mkcard_foldsim", sim)
-    if spec is None or spec.loader is None:      # pragma: no cover - defensive
-        raise FoldCheckUnavailable(f"cannot load {sim}")
-    module = importlib.util.module_from_spec(spec)
-    try:
-        spec.loader.exec_module(module)
-    except ImportError as exc:
-        raise FoldCheckUnavailable(f"foldsim could not load: {exc}") from exc
-
-    folds = ",".join(":".join(f) for f in (FOLD_F1, FOLD_F2))
-    page = pdf_path
-    with tempfile.TemporaryDirectory(prefix="mkcard-page-") as workdir:
-        if pdf_path.suffix.lower() == ".pdf":
-            page = page_image(pdf_path, Path(workdir))
-        buffer = io.StringIO()
-        try:
-            with contextlib.redirect_stdout(buffer):
-                module.main([str(page), "--folds", folds])
-        except (OSError, subprocess.CalledProcessError) as exc:
-            # a missing rasterizer or a dead external tool must not escape as a
-            # traceback in a shipped binary
-            raise FoldCheckUnavailable(f"fold simulation failed: {exc}") from exc
-    return buffer.getvalue().strip()
-
-
-class FoldCheckUnavailable(RuntimeError):
-    """The fold simulator cannot run here; the message says why."""
-
-
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Build a foldable 4.25x5.5 card PDF from YAML.")
     ap.add_argument("yaml", type=Path, help="card description, e.g. card.yaml")
     ap.add_argument("--version", action="version", version=f"mkcard {__version__}",
                     help="print the version and exit")
     ap.add_argument("--out", type=Path, help="override the PDF path")
-    ap.add_argument("--check", action="store_true", help="verify the fold with foldsim.py")
     ap.add_argument("--print", dest="do_print", action="store_true", help="send it to the printer")
     ap.add_argument("--printer", default=os.environ.get("CARD_PRINTER", ""),
                     help="lp destination (default: system default printer)")
@@ -456,14 +356,6 @@ def main(argv=None) -> int:
     if iv:
         print(f"  {iv}")
     print(f"  layout: cover = top-left quadrant (pre-rotated), message = bottom-right")
-
-    if args.check:
-        try:
-            report = fold_check(out)
-        except FoldCheckUnavailable as exc:
-            print(f"  fold check skipped: {exc}")
-        else:
-            print("  fold check:\n" + "\n".join("    " + ln for ln in report.splitlines()))
 
     if args.notes:
         notes = out.with_name("HOW-TO-PRINT.txt")
