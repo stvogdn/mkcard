@@ -91,14 +91,15 @@ path plus a test entry — no artwork pipeline.
 and **upside down** — rotated 180°, so it reads correctly once that panel is turned over.
 Plain ink on white, same colour as the message; no background band.
 
-It sits 0.75 in below the top edge by default, not flush: printers cannot print right up
-to the paper edge, and how far in the margin reaches varies by model and quality setting
-(the HP OfficeJet 4500 clips visibly more than its declared 1/8 in). Tune it per printer
-with `credit_top`, in inches:
+It sits 0.9 in below the top edge by default, not flush: printers cannot print right up to
+the paper edge, and the real limit is a property of the machine, not the driver. Measured
+on an HP OfficeJet 4500 with a printed ruler page: a rule at 0.5 in never appears, 0.75 in
+is the first that does — so the default clears that boundary by 0.15 in rather than sitting
+on it. Tune it per printer with `credit_top`, in inches:
 
 ```yaml
 credit: Created by mkcard.
-credit_top: 0.9        # optional; default 0.75in from the sheet's top edge
+credit_top: 1.0        # optional; default 0.9in from the sheet's top edge
 ```
 
 If the line still fails to appear, raise `credit_top` in 1/8 in steps until it does — the

@@ -43,7 +43,7 @@ YAML:
     text_size: 17                     # message point size (default 17)
     credit: Created by mkcard.        # optional; small line, centred at the top of the
                                       # upper-right quadrant, printed upside down
-    credit_top: 0.75                  # optional; inches from the sheet's top edge,
+    credit_top: 0.9                   # optional; inches from the sheet's top edge,
                                       # inside the printer's unprintable margin
 """
 from __future__ import annotations
@@ -58,7 +58,7 @@ import sys
 from glob import glob
 from pathlib import Path
 
-__version__ = "0.1.14"
+__version__ = "0.1.15"
 
 CHROME_CANDIDATES = [
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -73,9 +73,11 @@ CHROME_CANDIDATES = [
 PAGE = "8.5in 11in"
 PANEL_W, PANEL_H = 4.25, 5.5
 # Default distance from the top edge of the sheet to the credit line. Printers cannot
-# print right up to the edge and the margin differs by model and quality setting, so this
-# is only a safe default: `credit_top:` in the card YAML overrides it in inches.
-CREDIT_TOP_IN = 0.75
+# print right up to the edge, and the real limit is a property of the machine: measured on
+# the HP OfficeJet 4500 G510g-m with a printed ruler page, a rule at 0.5in does not print
+# and 0.75in is the first that does. Sitting text exactly on that boundary invites
+# registration slop, so the default clears it by 0.15in. `credit_top:` overrides it.
+CREDIT_TOP_IN = 0.9
 # The fold this layout is drawn for. foldsim.py takes exactly this sequence when you want
 # to re-derive which quadrant lands where (see README); `--layout` spells it out from the
 # same constants, and the test suite pins the geometry that goes with it.

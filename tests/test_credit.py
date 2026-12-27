@@ -96,9 +96,10 @@ def test_credit_uses_the_default_offset():
     assert f"top: {CREDIT_TOP_IN}in" in markup
 
 
-def test_default_offset_clears_a_generous_printer_margin():
-    """Inkjet margins run to half an inch on some models; the default must clear that."""
-    assert CREDIT_TOP_IN >= 0.75
+def test_default_offset_clears_the_measured_printer_margin():
+    """Measured on an HP OfficeJet 4500: nothing at 0.5in prints, 0.75in is the first line
+    that does. The default has to sit below that boundary, not on it."""
+    assert CREDIT_TOP_IN >= 0.85
 
 
 def test_credit_top_overrides_the_offset():
