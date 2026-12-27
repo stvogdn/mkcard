@@ -42,8 +42,8 @@ YAML:
     last_line_accent: true            # last message line in accent italic (default true)
     ornament: heart                   # heart | sparkle | none  (default heart)
     text_size: 17                     # message point size (default 17)
-    credit: Created by mkcard.        # optional; small inverted line, centred across the
-                                      # top of the upper-right quadrant
+    credit: Created by mkcard.        # optional; small line, centred at the top of the
+                                      # upper-right quadrant, printed upside down
 """
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ import tempfile
 from glob import glob
 from pathlib import Path
 
-__version__ = "0.1.4"
+__version__ = "0.1.5"
 
 CHROME_CANDIDATES = [
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -177,18 +177,17 @@ def build_html(cfg: dict, image_uri: str) -> str:
         raise SystemExit("margin must be >= 0 and smaller than half the panel")
 
     # the sheet's upper-right quadrant is blank in this fold, so it carries a small
-    # inverted credit line along its top edge
+    # credit line at its top, printed upside down (rotated 180)
     credit = str(cfg.get("credit", "") or "").strip()
     if credit:
         credit_html = ('<div class="panel credit-panel">'
-                       f'<div class="credit">{html.escape(credit)}</div></div>')
+                       f'<div class="credit"><span>{html.escape(credit)}</span></div></div>')
         credit_css = f"""
   .credit-panel {{ left: {PANEL_W}in; top: 0; }}
-  .credit {{ position: absolute; top: 0; left: 0; right: 0; height: 0.34in;
-            display: flex; align-items: center; justify-content: center;
-            padding: 0 0.3in; background: #24201C; color: #FFFFFF; text-align: center;
+  .credit {{ position: absolute; top: 0.22in; left: 0; right: 0; text-align: center;
             font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-            font-size: 7.5pt; letter-spacing: 0.16em; text-transform: uppercase; }}
+            font-size: 7.5pt; color: #24201C; }}
+  .credit span {{ display: inline-block; transform: rotate(180deg); }}
 """
     else:
         credit_html = ""

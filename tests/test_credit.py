@@ -1,4 +1,8 @@
-"""Tests for the optional inverted credit line in the upper-right quadrant."""
+"""Tests for the optional credit line in the upper-right quadrant.
+
+"Inverted" means printed upside down — a 180 degree rotation of the text — not
+white-on-dark. These tests pin that, and pin the absence of any background band.
+"""
 
 from mkcard.mkcard import build_html
 
@@ -11,35 +15,50 @@ def html_for(**cfg) -> str:
     return build_html(base, IMAGE)
 
 
-def test_credit_band_is_rendered():
+def test_credit_is_rendered():
     markup = html_for(credit="Created by mkcard.")
     assert 'class="panel credit-panel"' in markup
-    assert '<div class="credit">Created by mkcard.</div>' in markup
+    assert "<span>Created by mkcard.</span>" in markup
 
 
-def test_credit_sits_in_the_upper_right_quadrant():
+def test_credit_sits_in_the_upper_right_quadrant_at_the_top():
     markup = html_for(credit="Created by mkcard.")
     assert ".credit-panel { left: 4.25in; top: 0; }" in markup
+    assert "top: 0.22in" in markup
 
 
-def test_credit_is_small_inverted_and_centred():
+def test_credit_is_small_and_plain():
     markup = html_for(credit="Created by mkcard.")
     assert "font-size: 7.5pt" in markup
-    assert "background: #24201C" in markup          # inverted: dark bar
-    assert "color: #FFFFFF" in markup               # light text on it
-    assert "justify-content: center" in markup      # centred across the band
-    assert "text-transform: uppercase" in markup
+    assert "color: #24201C" in markup          # ordinary ink, same as the message
 
 
-def test_credit_band_spans_the_panel_width():
+def test_credit_is_printed_upside_down():
     markup = html_for(credit="Created by mkcard.")
-    assert "left: 0; right: 0; height: 0.34in" in markup
+    # anchored to the credit rule: the cover panel also rotates 180
+    assert ".credit span { display: inline-block; transform: rotate(180deg); }" in markup
 
 
-def test_no_credit_key_means_no_band():
+def test_credit_has_no_reversed_colour_band():
+    """The first attempt read 'inverted' as knocked out of a dark bar; it is not."""
+    markup = html_for(credit="Created by mkcard.")
+    assert "background: #24201C" not in markup
+    assert "color: #FFFFFF" not in markup
+    assert "#FFFFFF" not in markup
+
+
+def test_credit_is_centred_without_tracking_or_case_change():
+    markup = html_for(credit="Created by mkcard.")
+    assert "text-align: center" in markup
+    assert "text-transform" not in markup
+    assert "letter-spacing: 0.16em" not in markup
+
+
+def test_no_credit_key_means_no_credit():
     markup = html_for()
     assert "credit-panel" not in markup
-    assert "7.5pt" not in markup
+    # the cover panel legitimately rotates 180 too, so look for the credit rules
+    assert ".credit {" not in markup
 
 
 def test_blank_credit_is_ignored():
@@ -56,11 +75,11 @@ def test_credit_is_escaped():
 
 def test_credit_is_trimmed():
     markup = html_for(credit="  Created by mkcard.  ")
-    assert '<div class="credit">Created by mkcard.</div>' in markup
+    assert "<span>Created by mkcard.</span>" in markup
 
 
 def test_credit_does_not_disturb_the_message_panel():
     markup = html_for(credit="Created by mkcard.")
     assert 'class="panel text-panel"' in markup
     assert '<p class="msg">one</p>' in markup
-    assert '<p class="accent">two</p>' in markup      # last line stays accent italic
+    assert '<p class="accent">two</p>' in markup

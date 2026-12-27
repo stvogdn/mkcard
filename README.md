@@ -66,9 +66,9 @@ credit: Created by mkcard.    # optional; small inverted line across the top of 
 
 ## The credit line
 
-`credit` prints one line, 7.5 pt, white on a dark band, centred across the full width of
-the upper-right quadrant, flush with the top edge of the sheet. It is uppercase and
-letter-spaced, so write it as ordinary sentence case.
+`credit` prints one line of 7.5 pt text, centred at the top of the upper-right quadrant
+and **upside down** — rotated 180°, so it reads correctly once that panel is turned over.
+Plain ink on white, same colour as the message; no background band.
 
 Worth knowing before you rely on it: **with the fold this layout expects, that quadrant
 ends up facing inward.** `--check` reports `back : blank` no matter what is printed
