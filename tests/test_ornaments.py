@@ -14,9 +14,8 @@ from mkcard.mkcard import ORNAMENTS, build_html
 
 IMAGE = "file:///tmp/x.png"
 DOCUMENTED = {
-    "heart", "sparkle", "star", "tree", "snowflake", "bell", "bauble", "gift",
-    "balloons", "flower", "leaf", "pumpkin", "egg", "shamrock", "moon", "chalice",
-    "none",
+    "heart", "sparkle", "star", "tree", "snowflake", "bell", "gift", "balloons",
+    "flower", "egg", "none",
 }
 
 
@@ -50,7 +49,7 @@ def test_no_ornament_hard_codes_the_accent_colour():
 
 
 def test_line_art_ornaments_inherit_the_accent_through_current_color():
-    for name in ("snowflake", "shamrock"):
+    for name in ("snowflake",):
         assert 'stroke="currentColor"' in ORNAMENTS[name], name
 
 
@@ -76,7 +75,7 @@ def test_unknown_ornament_names_the_alternatives():
         html_with("reindeer")
     message = str(info.value)
     assert "ornament must be one of" in message
-    assert "chalice" in message and "snowflake" in message
+    assert "snowflake" in message and "balloons" in message
 
 
 def test_ornament_is_case_insensitive():

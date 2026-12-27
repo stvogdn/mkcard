@@ -67,22 +67,18 @@ credit: Created by mkcard.    # optional; small inverted line across the top of 
 ## Ornaments
 
 One small shape in the accent colour sits above the rule on the inside message panel.
-Seventeen to choose from:
+Eleven to choose from:
 
 | | | | |
 | --- | --- | --- | --- |
 | `heart` | `sparkle` | `star` | `tree` |
-| `snowflake` | `bell` | `bauble` | `gift` |
-| `balloons` | `flower` | `leaf` | `pumpkin` |
-| `egg` | `shamrock` | `moon` | `chalice` |
-| `none` | | | |
+| `snowflake` | `bell` | `gift` | `balloons` |
+| `flower` | `egg` | `none` | |
 
-`heart` for love, `sparkle` for a general celebration, `star`/`tree`/`snowflake`/`bell`/
-`bauble` for winter, `gift`/`balloons` for birthdays, `flower`/`leaf`/`egg` for spring,
-`pumpkin` for autumn, `shamrock` for March, `moon` for a quiet night, `chalice` for a Unitarian Universalist
-card — a goblet under a flame split into two tongues, the way the symbol is drawn — and
-`none` to leave the panel bare. Names are
-case-insensitive; anything else exits with a list of the valid names.
+`heart` for love, `sparkle` for a general celebration, `star`/`tree`/`snowflake`/`bell`
+for winter, `gift`/`balloons` for birthdays, `flower`/`egg` for spring, and `none` to
+leave the panel bare. Names are case-insensitive; anything else exits with a list of the
+valid names.
 
 Each shape is hand-drawn SVG on a 40 × 40 viewBox in `ORNAMENTS`, so a new one is a
 path plus a test entry — no artwork pipeline.
