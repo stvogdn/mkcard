@@ -185,3 +185,15 @@ src/mkcard/
 examples/holiday/    worked example: card.yaml, cover image, review image, HOW-TO-PRINT.txt
 LICENSE              MIT
 ```
+
+## Credits
+
+- **Steve Ogden** — author. The idea, the fold, the paper, and the corrections that made
+  the geometry right: the quadrant map and the printer's unprintable margin both came out
+  of tests on real card stock, not from the code.
+- **Hermes** (Nous Research) — the agent that did most of the typing: the generator, the
+  fold simulator, the test suite, the packaging and release plumbing, and these docs, in
+  pair-programming sessions with Steve.
+- **GitHub Copilot** — inline completions during the early shaping of the tool.
+
+mkcard is MIT licensed; see [`LICENSE`](LICENSE).
