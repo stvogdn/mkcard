@@ -409,7 +409,7 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, help="override the PDF path")
     ap.add_argument("--print", dest="do_print", action="store_true", help="send it to the printer")
     ap.add_argument("--printer", default=os.environ.get("CARD_PRINTER", ""),
-                    help="lp destination (default: system default printer)")
+                    help="lp destination; defaults to $CARD_PRINTER or the system default printer")
     ap.add_argument("--notes", action="store_true", help="write HOW-TO-PRINT.txt beside the PDF")
     args = ap.parse_args(argv)
 
