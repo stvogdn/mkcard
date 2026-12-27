@@ -58,11 +58,33 @@ frame: false                  # optional hairline rule around an inset image
 focus: 50% 50%                # optional object-position, e.g. "50% 20%" for cover
 accent: "#A8302F"             # optional; ornament and last-line colour
 last_line_accent: true        # last line in accent italic (default true)
-ornament: heart               # heart | sparkle | none
+ornament: heart               # see the ornaments below; default heart
 text_size: 17                 # message point size
 credit: Created by mkcard.    # optional; small inverted line across the top of the
                               # upper-right quadrant
 ```
+
+## Ornaments
+
+One small shape in the accent colour sits above the rule on the inside message panel.
+Seventeen to choose from:
+
+| | | | |
+| --- | --- | --- | --- |
+| `heart` | `sparkle` | `star` | `tree` |
+| `snowflake` | `bell` | `bauble` | `gift` |
+| `balloons` | `flower` | `leaf` | `pumpkin` |
+| `egg` | `shamrock` | `moon` | `chalice` |
+| `none` | | | |
+
+`heart` for love, `sparkle` for a general celebration, `star`/`tree`/`snowflake`/`bell`/
+`bauble` for winter, `gift`/`balloons` for birthdays, `flower`/`leaf`/`egg` for spring,
+`pumpkin` for autumn, `shamrock` for March, `moon` for a quiet night, `chalice` for a
+Unitarian Universalist card, and `none` to leave the panel bare. Names are
+case-insensitive; anything else exits with a list of the valid names.
+
+Each shape is hand-drawn SVG on a 40 × 40 viewBox in `ORNAMENTS`, so a new one is a
+path plus a test entry — no artwork pipeline.
 
 ## The credit line
 
