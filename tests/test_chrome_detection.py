@@ -107,3 +107,34 @@ class TestFindChrome:
             if "/" in candidate:
                 # Should use forward slashes (POSIX)
                 assert "\\" not in candidate or candidate.count("/") > candidate.count("\\")
+
+
+class TestBraveSupport:
+    """Brave is Chromium underneath and prints cards identically; it must be found."""
+
+    def test_brave_app_path_is_a_candidate(self):
+        assert "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" in CHROME_CANDIDATES
+
+    def test_brave_command_names_are_candidates(self):
+        assert "brave-browser" in CHROME_CANDIDATES
+        assert "brave" in CHROME_CANDIDATES
+
+    @patch("mkcard.mkcard.Path.exists")
+    def test_find_chrome_falls_back_to_brave(self, mock_exists):
+        """Brave alone on the machine still renders — no Chrome required."""
+        brave = "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser"
+        mock_exists.return_value = True
+        with patch("mkcard.mkcard.CHROME_CANDIDATES", [brave]):
+            assert find_chrome() == brave
+
+    @patch("mkcard.mkcard.Path.exists")
+    def test_chrome_wins_when_both_are_installed(self, mock_exists):
+        chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+        mock_exists.return_value = True
+        assert find_chrome() == chrome
+
+    def test_error_message_names_the_browsers(self):
+        with patch("mkcard.mkcard.CHROME_CANDIDATES", []):
+            with pytest.raises(SystemExit) as info:
+                find_chrome()
+        assert "Brave" in str(info.value) and "Chromium" in str(info.value)

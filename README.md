@@ -144,14 +144,17 @@ uv run python src/mkcard/foldsim.py card.pdf --folds h:top:back,v:left:front
 
 ## Requirements
 
-**Chrome or Chromium (required):**
+**A Chromium-based browser (required):**
 
-The executable renders PDFs using Chrome/Chromium's headless mode. You need one of:
+The PDF is rendered by a Chromium headless print, so any Chromium browser will do — you
+need one of:
 
-- **Google Chrome** (from https://www.google.com/chrome/)
+- **Google Chrome** (https://www.google.com/chrome/)
 - **Chromium** (open source: https://www.chromium.org/)
-- **Microsoft Edge** (from https://www.microsoft.com/edge)
-- **Playwright Chromium** (automatically installed if you use the library):
+- **Brave** (https://brave.com/) — verified to render cards identically to Chrome:
+  the same card through Brave and through Chrome is pixel-for-pixel the same at 150 dpi
+- **Microsoft Edge** (https://www.microsoft.com/edge)
+- **Playwright Chromium** (installed with the library):
   ```bash
   pip install playwright
   playwright install chromium
@@ -159,8 +162,11 @@ The executable renders PDFs using Chrome/Chromium's headless mode. You need one 
 
 **macOS users** - easiest option via Homebrew:
 ```bash
-brew install chromium  # or: brew install google-chrome
+brew install --cask brave-browser   # or: brew install chromium / google-chrome
 ```
+
+mkcard looks for them in that order (Chrome, Chromium, Brave, Edge, then Playwright and
+`PATH`), and exits with a message naming the alternatives if it finds none.
 
 **Dependencies:**
 

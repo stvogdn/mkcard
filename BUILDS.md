@@ -65,7 +65,7 @@ dist/mkcard --help                                 # smoke test
 ```
 
 The spec targets the architecture of the machine that runs it, so an
-arm64 build must be made on Apple silicon. Chrome or Chromium is still
+arm64 build must be made on Apple silicon. A Chromium-based browser is still
 required at runtime; it is not bundled.
 
 The spec deliberately carries no `datas` and no `hiddenimports`. It used to ship

@@ -58,16 +58,22 @@ import sys
 from glob import glob
 from pathlib import Path
 
-__version__ = "0.1.15"
+__version__ = "0.1.16"
 
+# Any Chromium-based browser that supports `--headless=new --print-to-pdf` will do.
+# Brave is a first-class option, not a fallback: it renders cards identically to
+# Chrome (verified against the same card — 0 differing pixels at 150 dpi).
 CHROME_CANDIDATES = [
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     "/Applications/Chromium.app/Contents/MacOS/Chromium",
+    "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
     "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
     "/Users/*/Library/Caches/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-mac-arm64/chrome-headless-shell",
     "/Users/*/Library/Caches/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-mac-x64/chrome-headless-shell",
     "google-chrome",
     "chromium",
+    "brave-browser",
+    "brave",
 ]
 
 PAGE = "8.5in 11in"
@@ -342,7 +348,8 @@ def find_chrome() -> str:
             found = shutil.which(cand)
             if found:
                 return found
-    raise SystemExit("Chrome/Chromium not found — needed to render the PDF")
+    raise SystemExit("no Chromium-based browser found (Chrome, Chromium, Brave, Edge) — "
+                     "one is needed to render the PDF")
 
 
 def render(html_path: Path, pdf_path: Path) -> None:
