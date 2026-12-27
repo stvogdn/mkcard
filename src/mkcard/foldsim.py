@@ -117,7 +117,12 @@ def run(outside, inside, folds):
     after_penultimate = st
     st = fold(st, *folds[-1])
     front = composite(st, st[0].box)
-    back = composite([Layer(L.back, L.front, L.box) for L in st], st[0].box).transpose(Image.FLIP_LEFT_RIGHT)
+    # Looking at the stack from behind means mirroring it: the layer nearest the
+    # back-viewer is the LAST one in the stack, so the order has to be reversed as well
+    # as each layer's faces swapped. Swapping faces alone leaves the front-most layer's
+    # blank reverse on top, which reports every single-sided card's back as "blank".
+    back_stack = [Layer(L.back, L.front, L.box) for L in reversed(st)]
+    back = composite(back_stack, back_stack[0].box).transpose(Image.FLIP_LEFT_RIGHT)
     opened = composite(after_penultimate, after_penultimate[0].box)
     return front, back, opened
 

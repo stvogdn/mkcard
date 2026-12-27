@@ -99,18 +99,19 @@ def layout_text() -> str:
   {2 * PANEL_W:g} x {2 * PANEL_H:g} in, printed on one side, folded twice to {PANEL_W:g} x {PANEL_H:g} in
 
     +---------------+---------------+
-    |  FRONT COVER  |  credit line  |   top half
-    |               |  (optional)   |
+    |  FRONT COVER  |  BACK         |   top half
+    |               |  credit line  |
     +---------------+---------------+
     |  inside left  |  MESSAGE      |   bottom half
     |               |               |
     +---------------+---------------+
 
-  front      top-left quadrant, drawn rotated 180 so the first fold turns it upright
-  back       the unprinted reverse of the paper — ink on the upper-right never shows
-  inside-L   bottom-left quadrant
-  inside-R   bottom-right quadrant, where the message lands
-  top-right  blank unless `credit` is set; that line is printed upside down
+  front       top-left quadrant, drawn rotated 180 so the first fold turns it upright
+  back        top-right quadrant, seen rotated 180 — the credit line lands here
+  inside-L    bottom-left quadrant
+  inside-R    bottom-right quadrant, where the message lands
+
+  All four quadrants become faces of the card; the unprinted reverses are what is hidden.
 
 Fold  1. {fold1}
       2. {fold2}
@@ -226,8 +227,9 @@ def build_html(cfg: dict, image_uri: str) -> str:
     if margin < 0 or margin * 2 >= min(PANEL_W, PANEL_H):
         raise SystemExit("margin must be >= 0 and smaller than half the panel")
 
-    # the sheet's upper-right quadrant is blank in this fold, so it carries a small
-    # credit line at its top, printed upside down (rotated 180)
+    # the upper-right quadrant is the card's back and lands there rotated 180, so the
+    # credit is drawn upside down to read upright; drawn at the bottom of that quadrant
+    # if you want it at the top of the back
     credit = str(cfg.get("credit", "") or "").strip()
     if credit:
         credit_html = ('<div class="panel credit-panel">'

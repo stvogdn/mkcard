@@ -95,11 +95,10 @@ It sits 0.47 in below the top edge, not flush: inkjet printers cannot print that
 the paper edge — the HP OfficeJet 4500 clips anything inside about a quarter inch — so the
 line is kept clear of the unprintable margin. `CREDIT_TOP_IN` in `mkcard.py` sets it.
 
-Worth knowing before you rely on it: **with the fold this layout expects, that quadrant
-ends up facing inward.** Whatever is printed there lands on the inside face, because the
-card's back is the unprinted reverse of the paper. The credit is
-visible on the printed sheet and nowhere else on the finished card. Put anything that
-must be read on the card itself in the message, or in the inside-left panel.
+That quadrant is **the back of the finished card**, and it arrives there rotated 180° —
+which is why the line is drawn upside down, so it reads upright on the back. A consequence
+worth knowing: the top edge of the quadrant in sheet terms becomes the bottom edge of the
+card's back, so the credit sits near the bottom of the back, not its top.
 
 ## Fold this layout expects
 
@@ -110,10 +109,12 @@ Front: the image upright. Open once: the message on the inside right.
 
 The cover quadrant is printed rotated 180° at the top left — the first fold turns it
 upright. The message is printed normally at the bottom right. One printed side carries
-both faces, so no duplexing.
+every face, so no duplexing: the two top quadrants become the outside (front and back) and
+the two bottom quadrants the inside (left and right).
 
-Which quadrant lands where is fixed: front = top-left (pre-rotated), inside left =
-bottom-left, inside right = bottom-right, and the upper-right quadrant faces inward.
+Which quadrant lands where is fixed: front = top-left (pre-rotated), back = top-right,
+inside left = bottom-left, inside right = bottom-right. All four quadrants are used; the
+unprinted reverses are what never shows.
 That mapping is pinned by `tests/test_layout.py`, so a change that moves a panel or drops
 the rotation fails CI rather than surprising a print. Run `mkcard --layout` to see it
 written out (no card file needed). `mkcard` deliberately does not re-derive it from a

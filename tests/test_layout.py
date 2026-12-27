@@ -93,7 +93,7 @@ def test_layout_flag_keeps_the_diagram_intact(capsys):
     """argparse's version action would re-wrap this; the box is the point."""
     out = layout_output(capsys)
     assert "    +---------------+---------------+" in out
-    assert "    |  FRONT COVER  |  credit line  |" in out
+    assert "    |  FRONT COVER  |  BACK         |" in out
 
 
 def test_help_lists_the_layout_flag(capsys):
