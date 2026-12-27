@@ -175,11 +175,10 @@ invalid line
         yaml = """
 image: ~/Desktop/photo.png
 message: |
-  Merry Christmas
-  from the mean streets
-  of Rossmoor
-output: rossmoor.pdf
-title: Rossmoor card
+  Happy Holidays
+  and a bright new year
+output: card.pdf
+title: Holiday card
 fit: cover
 margin: 0.5
 frame: false
@@ -191,8 +190,8 @@ text_size: 17
 """
         result = _mini_yaml(yaml)
         assert result["image"] == "~/Desktop/photo.png"
-        assert "Merry Christmas" in result["message"]
-        assert result["output"] == "rossmoor.pdf"
+        assert "Happy Holidays" in result["message"]
+        assert result["output"] == "card.pdf"
         assert result["margin"] == "0.5"
         assert result["frame"] is False
         assert result["accent"] == "#A8302F"

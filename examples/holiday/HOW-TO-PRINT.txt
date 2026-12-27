@@ -1,4 +1,4 @@
-card-rossmoor-from-yaml.pdf — print on one side of 8.5 x 11, fold twice to 4.25 x 5.5
+card-holiday.pdf — print on one side of 8.5 x 11, fold twice to 4.25 x 5.5
 
 PRINT
   US Letter, 100% / actual size, no fit-to-page, single-sided,

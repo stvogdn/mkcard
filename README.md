@@ -1,25 +1,28 @@
 # mkcard — YAML → foldable greeting card PDF
 
+[![CI](https://github.com/stvogdn/mkcard/actions/workflows/ci.yml/badge.svg)](https://github.com/stvogdn/mkcard/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 One US Letter sheet, printed on one side, folded twice → a 4.25 × 5.5 card with an
 image on the front and a message inside.
 
 ## Installation
 
-**macOS Standalone Executable:**
-
-Download the `mkcard` executable from `dist/mkcard` and install it:
+**macOS standalone executable** — download `mkcard` (or the bundle with `install.sh`,
+`INSTALL.md` and the wheel) from [Releases](https://github.com/stvogdn/mkcard/releases/latest):
 
 ```bash
-# Copy to system PATH (requires admin for /usr/local/bin)
-sudo cp dist/mkcard /usr/local/bin/
+mkdir -p mkcard && tar xzf mkcard-*-macos-dist.tar.gz -C mkcard
 
-# Or to your user bin directory (no admin needed)
-mkdir -p ~/.local/bin
-cp dist/mkcard ~/.local/bin/
+# Install to your user bin directory (no admin needed)
+cp mkcard/mkcard ~/.local/bin/
 export PATH="$HOME/.local/bin:$PATH"
+
+# or, from the unpacked bundle: ./install.sh
 ```
 
-For detailed instructions, see `dist/INSTALL.md`.
+The binary is unsigned, so if macOS quarantines it:
+`xattr -d com.apple.quarantine ~/.local/bin/mkcard`.
 
 **Development:**
 
@@ -47,11 +50,10 @@ mkcard --layout                  # print the sheet layout and fold, no card file
 ```yaml
 image: ~/Desktop/photo.png    # required; ~ and paths relative to the yaml both work
 message: |                    # required; one centred line per line
-  Merry Christmas
-  from the mean streets
-  of Rossmoor
-output: rossmoor.pdf          # optional; default <yaml name>.pdf
-title: Rossmoor card          # optional; PDF title and print job name
+  Happy Holidays
+  and a bright new year
+output: card.pdf              # optional; default <yaml name>.pdf
+title: Holiday card           # optional PDF title and print job name
 fit: cover                    # cover (fills the image box, crops) | contain (whole image)
 margin: 0.5                   # optional white border inside the panel, inches
 frame: false                  # optional hairline rule around an inset image
@@ -175,5 +177,6 @@ src/mkcard/
   foldsim.py    fold simulator, run from a checkout (not part of the binary):
                 uv run python src/mkcard/foldsim.py card.pdf --folds h:top:back,v:left:front
   __init__.py   package initialization
-examples/rossmoor/   worked example: card.yaml, cover photo, review image, HOW-TO-PRINT.txt
+examples/holiday/    worked example: card.yaml, cover image, review image, HOW-TO-PRINT.txt
+LICENSE              MIT
 ```

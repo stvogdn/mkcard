@@ -28,11 +28,10 @@ Usage:
 YAML:
     image: ~/Desktop/photo.png        # required; ~ and paths relative to the yaml work
     message: |                        # required; each line is a centred line
-      Merry Christmas
-      from the mean streets
-      of Rossmoor
-    output: rossmoor.pdf              # optional, default: <yaml name>.pdf
-    title: Rossmoor card              # optional PDF title / job name
+      Happy Holidays
+      and a bright new year
+    output: card.pdf                  # optional, default: <yaml name>.pdf
+    title: Holiday card               # optional PDF title / job name
     fit: cover                        # cover (fill the box, crop) | contain (whole image)
     margin: 0.5                       # optional white border inside the panel, inches
     frame: false                      # optional hairline rule around an inset image
@@ -57,7 +56,7 @@ import sys
 from glob import glob
 from pathlib import Path
 
-__version__ = "0.1.11"
+__version__ = "0.1.12"
 
 CHROME_CANDIDATES = [
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
