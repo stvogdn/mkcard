@@ -4,7 +4,7 @@
 white-on-dark. These tests pin that, and pin the absence of any background band.
 """
 
-from mkcard.mkcard import build_html
+from mkcard.mkcard import CREDIT_TOP_IN, build_html
 
 IMAGE = "file:///tmp/x.png"
 
@@ -24,7 +24,9 @@ def test_credit_is_rendered():
 def test_credit_sits_in_the_upper_right_quadrant_at_the_top():
     markup = html_for(credit="Created by mkcard.")
     assert ".credit-panel { left: 4.25in; top: 0; }" in markup
-    assert "top: 0.22in" in markup
+    assert f"top: {CREDIT_TOP_IN}in" in markup
+    # inkjets have an unprintable margin: keep the line clear of the edge
+    assert CREDIT_TOP_IN >= 0.45
 
 
 def test_credit_is_small_and_plain():

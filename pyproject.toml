@@ -1,6 +1,6 @@
 [project]
 name = "mkcard"
-version = "0.1.12"
+version = "0.1.13"
 description = "Make 4.25 x 5.5 quad fold card"
 readme = "README.md"
 authors = [

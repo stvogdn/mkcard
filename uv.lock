@@ -120,7 +120,7 @@ wheels = [
 
 [[package]]
 name = "mkcard"
-version = "0.1.12"
+version = "0.1.13"
 source = { editable = "." }
 default-groups = ["build", "dev"]
 dependencies = [

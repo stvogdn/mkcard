@@ -91,6 +91,10 @@ path plus a test entry — no artwork pipeline.
 and **upside down** — rotated 180°, so it reads correctly once that panel is turned over.
 Plain ink on white, same colour as the message; no background band.
 
+It sits 0.47 in below the top edge, not flush: inkjet printers cannot print that close to
+the paper edge — the HP OfficeJet 4500 clips anything inside about a quarter inch — so the
+line is kept clear of the unprintable margin. `CREDIT_TOP_IN` in `mkcard.py` sets it.
+
 Worth knowing before you rely on it: **with the fold this layout expects, that quadrant
 ends up facing inward.** Whatever is printed there lands on the inside face, because the
 card's back is the unprinted reverse of the paper. The credit is
