@@ -61,7 +61,7 @@ import tempfile
 from glob import glob
 from pathlib import Path
 
-__version__ = "0.1.5"
+__version__ = "0.1.6"
 
 CHROME_CANDIDATES = [
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -286,11 +286,21 @@ def render(html_path: Path, pdf_path: Path) -> None:
 
 
 def pdf_info(pdf_path: Path) -> str:
-    if not shutil.which("pdfinfo"):
-        return ""
-    out = subprocess.run(["pdfinfo", str(pdf_path)], capture_output=True, text=True).stdout
-    keep = [ln for ln in out.splitlines() if ln.startswith(("Pages:", "Page size:"))]
-    return " | ".join(keep)
+    if shutil.which("pdfinfo"):
+        out = subprocess.run(["pdfinfo", str(pdf_path)], capture_output=True, text=True).stdout
+        keep = [ln for ln in out.splitlines() if ln.startswith(("Pages:", "Page size:"))]
+        return " | ".join(keep)
+    # no poppler: sips reports the page box in points, which is enough to confirm the
+    # sheet came out as letter rather than "(pdfinfo unavailable)" on every run
+    if shutil.which("sips"):
+        out = subprocess.run(["sips", "-g", "pixelWidth", "-g", "pixelHeight", str(pdf_path)],
+                             capture_output=True, text=True).stdout
+        dims = dict(re.findall(r"(pixelWidth|pixelHeight):\s*([\d.]+)", out))
+        if set(dims) == {"pixelWidth", "pixelHeight"}:
+            w, h = round(float(dims["pixelWidth"])), round(float(dims["pixelHeight"]))
+            label = " (letter)" if (w, h) == (612, 792) else ""
+            return f"Page size: {w} x {h} pts{label}"
+    return ""
 
 
 def image_report(path: Path, margin: float = 0.0) -> str:
@@ -329,6 +339,38 @@ def foldsim_path() -> Path | None:
     return None
 
 
+def page_image(pdf_path: Path, workdir: Path, dpi: int = 150) -> Path:
+    """Rasterize page 1 of a PDF to PNG for the fold simulator.
+
+    pdftoppm from poppler when it is installed, otherwise sips, which ships with
+    macOS — the point is that --check works on a Mac that has Chrome but no
+    poppler, and both produce the same page image (1275x1650 at 150 dpi for
+    letter). Raises FoldCheckUnavailable with an install hint when neither exists.
+    """
+    if shutil.which("pdftoppm"):
+        subprocess.run(["pdftoppm", "-r", str(dpi), "-png", "-f", "1", "-l", "1",
+                        str(pdf_path), str(workdir / "page")],
+                       check=True, capture_output=True)
+        produced = sorted(workdir.glob("page*.png"))
+        if not produced:
+            raise FoldCheckUnavailable("pdftoppm produced no page image")
+        return produced[0]
+    if shutil.which("sips"):
+        target = workdir / "page-1.png"
+        width = round(2 * PANEL_W * dpi)
+        res = subprocess.run(["sips", "-s", "format", "png",
+                              "--resampleWidth", str(width), str(pdf_path),
+                              "--out", str(target)], capture_output=True, text=True)
+        if res.returncode != 0 or not target.is_file():
+            detail = (res.stderr or res.stdout).strip().splitlines()
+            raise FoldCheckUnavailable(
+                f"sips could not rasterize the PDF: {detail[-1] if detail else 'no output'}")
+        return target
+    raise FoldCheckUnavailable(
+        "no PDF rasterizer on this machine: install poppler (brew install poppler) "
+        "for pdftoppm")
+
+
 def fold_check(pdf_path: Path) -> str:
     """Run the fold simulation in-process and return its report.
 
@@ -351,10 +393,20 @@ def fold_check(pdf_path: Path) -> str:
         spec.loader.exec_module(module)
     except ImportError as exc:
         raise FoldCheckUnavailable(f"foldsim could not load: {exc}") from exc
+
     folds = ",".join(":".join(f) for f in (FOLD_F1, FOLD_F2))
-    buffer = io.StringIO()
-    with contextlib.redirect_stdout(buffer):
-        module.main([str(pdf_path), "--folds", folds])
+    page = pdf_path
+    with tempfile.TemporaryDirectory(prefix="mkcard-page-") as workdir:
+        if pdf_path.suffix.lower() == ".pdf":
+            page = page_image(pdf_path, Path(workdir))
+        buffer = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(buffer):
+                module.main([str(page), "--folds", folds])
+        except (OSError, subprocess.CalledProcessError) as exc:
+            # a missing rasterizer or a dead external tool must not escape as a
+            # traceback in a shipped binary
+            raise FoldCheckUnavailable(f"fold simulation failed: {exc}") from exc
     return buffer.getvalue().strip()
 
 

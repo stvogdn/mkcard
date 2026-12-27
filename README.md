@@ -111,9 +111,11 @@ brew install chromium  # or: brew install google-chrome
 
 - `Pillow` — declared in `pyproject.toml`, used for the image dpi report and bundled
   into the macOS executable by the PyInstaller build
-- `pdfinfo` / `pdftoppm` from poppler for `--check` option (PDF verification)
+- poppler (`pdfinfo` / `pdftoppm`) is **optional**. `--check` rasterizes the page with
+  `pdftoppm` when it is installed and with `sips` (which ships with macOS) when it is
+  not; poppler only adds the page-count detail in the report
   ```bash
-  brew install poppler
+  brew install poppler   # optional
   ```
 - PyYAML optional — a built-in parser handles the schema when PyYAML is absent
 

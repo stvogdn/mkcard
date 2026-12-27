@@ -6,9 +6,12 @@ unpacked temp directory. These tests exercise the in-process path with a synthet
 sheet, so they need neither Chrome nor poppler.
 """
 
+import subprocess
+from pathlib import Path
+
 import pytest
 
-from mkcard.mkcard import FoldCheckUnavailable, fold_check, foldsim_path
+from mkcard.mkcard import FoldCheckUnavailable, fold_check, foldsim_path, page_image, pdf_info
 
 pytest.importorskip("PIL.Image")
 
@@ -58,3 +61,75 @@ def test_fold_check_is_silent_on_the_console(sheet, capsys):
     captured = capsys.readouterr()
     assert report
     assert captured.out == ""
+
+
+# ------------------------------------------------ rasterizers (poppler is optional)
+
+def test_pdf_without_any_rasterizer_fails_loudly(tmp_path, monkeypatch):
+    """Steve's MacBook has Chrome but no poppler: that must not be a traceback."""
+    monkeypatch.setattr("mkcard.mkcard.shutil.which", lambda name: None)
+    pdf = tmp_path / "card.pdf"
+    pdf.write_bytes(b"%PDF-1.4\n")
+    with pytest.raises(FoldCheckUnavailable) as info:
+        fold_check(pdf)
+    assert "poppler" in str(info.value)
+
+
+def test_page_image_prefers_pdftoppm(tmp_path, monkeypatch):
+    monkeypatch.setattr("mkcard.mkcard.shutil.which",
+                        lambda name: "/opt/homebrew/bin/pdftoppm" if name == "pdftoppm" else None)
+    seen = {}
+
+    def fake_run(cmd, **kwargs):
+        seen["cmd"] = cmd
+        (tmp_path / "page-1.png").write_bytes(b"png")
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+
+    monkeypatch.setattr("mkcard.mkcard.subprocess.run", fake_run)
+    out = page_image(tmp_path / "card.pdf", tmp_path)
+    assert out.name == "page-1.png"
+    assert seen["cmd"][0].endswith("pdftoppm")
+    assert "-r" in seen["cmd"] and "150" in seen["cmd"]
+
+
+def test_page_image_falls_back_to_sips(tmp_path, monkeypatch):
+    monkeypatch.setattr("mkcard.mkcard.shutil.which",
+                        lambda name: "/usr/bin/sips" if name == "sips" else None)
+    seen = {}
+
+    def fake_run(cmd, **kwargs):
+        seen["cmd"] = cmd
+        Path(cmd[cmd.index("--out") + 1]).write_bytes(b"png")
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+
+    monkeypatch.setattr("mkcard.mkcard.subprocess.run", fake_run)
+    out = page_image(tmp_path / "card.pdf", tmp_path)
+    assert out.is_file()
+    assert seen["cmd"][0].endswith("sips")
+    assert seen["cmd"][seen["cmd"].index("--resampleWidth") + 1] == "1275"   # 8.5in at 150dpi
+
+
+def test_page_image_reports_a_sips_failure(tmp_path, monkeypatch):
+    monkeypatch.setattr("mkcard.mkcard.shutil.which",
+                        lambda name: "/usr/bin/sips" if name == "sips" else None)
+    monkeypatch.setattr("mkcard.mkcard.subprocess.run",
+                        lambda cmd, **kw: subprocess.CompletedProcess(cmd, 1, "", "bad pdf"))
+    with pytest.raises(FoldCheckUnavailable) as info:
+        page_image(tmp_path / "card.pdf", tmp_path)
+    assert "bad pdf" in str(info.value)
+
+
+def test_pdf_info_falls_back_to_sips(monkeypatch):
+    monkeypatch.setattr("mkcard.mkcard.shutil.which",
+                        lambda name: "/usr/bin/sips" if name == "sips" else None)
+
+    class Result:
+        stdout = "pixelWidth: 612.000\npixelHeight: 792.000\n"
+
+    monkeypatch.setattr("mkcard.mkcard.subprocess.run", lambda *a, **k: Result())
+    assert pdf_info(Path("card.pdf")) == "Page size: 612 x 792 pts (letter)"
+
+
+def test_pdf_info_is_empty_without_any_tool(monkeypatch):
+    monkeypatch.setattr("mkcard.mkcard.shutil.which", lambda name: None)
+    assert pdf_info(Path("card.pdf")) == ""
