@@ -1,9 +1,8 @@
 """Tests for Chrome/Chromium detection."""
 
-import os
-import tempfile
 from pathlib import Path
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
+
 import pytest
 from mkcard.mkcard import find_chrome, CHROME_CANDIDATES
 
@@ -34,7 +33,6 @@ class TestFindChrome:
 
     def test_chrome_candidates_include_glob_patterns(self):
         """Test that Playwright paths with glob patterns are included."""
-        candidates_str = " ".join(CHROME_CANDIDATES)
         # Should include Playwright patterns
         assert any("playwright" in c.lower() or "*" in c for c in CHROME_CANDIDATES)
 

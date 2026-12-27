@@ -1,8 +1,7 @@
 """Integration tests for mkcard."""
 
-import tempfile
 from pathlib import Path
-import pytest
+
 from mkcard.mkcard import _mini_yaml
 
 
