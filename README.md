@@ -39,6 +39,7 @@ mkcard card.yaml --print         # + send to the printer
 mkcard card.yaml --notes         # + write HOW-TO-PRINT.txt
 mkcard card.yaml --out /tmp/x.pdf --printer HP_Officejet_4500_G510g_m
 mkcard --version                 # print the version
+mkcard --layout                  # print the sheet layout and fold, no card file needed
 ```
 
 ## card.yaml
@@ -89,10 +90,11 @@ both faces, so no duplexing.
 Which quadrant lands where is fixed: front = top-left (pre-rotated), inside left =
 bottom-left, inside right = bottom-right, and the upper-right quadrant faces inward.
 That mapping is pinned by `tests/test_layout.py`, so a change that moves a panel or drops
-the rotation fails CI rather than surprising a print. `mkcard` deliberately does not
-re-derive it at runtime — an earlier `--check` flag rasterized the PDF and ran the
-simulator on every command to print the same four lines, which cost a rasterizer
-dependency and produced two bugs of its own.
+the rotation fails CI rather than surprising a print. Run `mkcard --layout` to see it
+written out (no card file needed). `mkcard` deliberately does not re-derive it from a
+rendered PDF — an earlier `--check` flag rasterized the sheet and ran the simulator on
+every command to print the same four lines, which cost a rasterizer dependency and
+produced two bugs of its own.
 
 If the fold sequence itself ever has to change — say the credit line should end up on the
 card's back — re-derive the mapping from a checkout:

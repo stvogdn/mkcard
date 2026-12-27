@@ -53,3 +53,50 @@ def test_check_flag_is_gone(capsys):
         main(["--check", "card.yaml"])
     assert info.value.code == 2
     assert "--check" not in capsys.readouterr().out
+
+
+# --layout: the same knowledge, printed from the constants instead of derived from a render
+
+def layout_output(capsys) -> str:
+    with pytest.raises(SystemExit) as info:
+        main(["--layout"])
+    assert info.value.code == 0
+    captured = capsys.readouterr()
+    assert captured.err == ""
+    return captured.out
+
+
+def test_layout_flag_needs_no_card_file(capsys):
+    out = layout_output(capsys)
+    assert out.startswith("Layout of the sheet mkcard prints")
+
+
+def test_layout_flag_shows_the_quadrant_map(capsys):
+    out = layout_output(capsys)
+    for word in ("FRONT COVER", "credit line", "MESSAGE", "inside left"):
+        assert word in out
+
+
+def test_layout_flag_states_the_dimensions_from_the_constants(capsys):
+    out = layout_output(capsys)
+    assert f"{2 * PANEL_W:g} x {2 * PANEL_H:g} in" in out
+    assert f"{PANEL_W:g} x {PANEL_H:g} in" in out
+
+
+def test_layout_flag_spells_out_the_fold(capsys):
+    out = layout_output(capsys)
+    assert "fold the TOP half back behind the bottom half" in out
+    assert "fold the LEFT edge across to the right" in out
+
+
+def test_layout_flag_keeps_the_diagram_intact(capsys):
+    """argparse's version action would re-wrap this; the box is the point."""
+    out = layout_output(capsys)
+    assert "    +---------------+---------------+" in out
+    assert "    |  FRONT COVER  |  credit line  |" in out
+
+
+def test_help_lists_the_layout_flag(capsys):
+    with pytest.raises(SystemExit):
+        main(["--help"])
+    assert "--layout" in capsys.readouterr().out

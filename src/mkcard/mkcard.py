@@ -56,7 +56,7 @@ import sys
 from glob import glob
 from pathlib import Path
 
-__version__ = "0.1.7"
+__version__ = "0.1.8"
 
 CHROME_CANDIDATES = [
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -70,10 +70,48 @@ CHROME_CANDIDATES = [
 
 PAGE = "8.5in 11in"
 PANEL_W, PANEL_H = 4.25, 5.5
-# The fold this layout is drawn for. Not used at runtime — foldsim.py takes exactly this
-# sequence when you want to re-verify which quadrant lands where (see README); the test
-# suite pins the geometry that goes with it.
+# The fold this layout is drawn for. foldsim.py takes exactly this sequence when you want
+# to re-derive which quadrant lands where (see README); `--layout` spells it out from the
+# same constants, and the test suite pins the geometry that goes with it.
 FOLD_F1, FOLD_F2 = ("h", "top", "back"), ("v", "left", "front")
+
+FOLD_WORDS = {
+    ("h", "top", "back"): "printed side toward you; fold the TOP half back behind the bottom half",
+    ("v", "left", "front"): "fold the LEFT edge across to the right, toward yourself",
+}
+
+
+def layout_text() -> str:
+    """Spell out what the printed sheet becomes.
+
+    Written from the same constants the HTML is built from (PANEL_W/PANEL_H, the fold
+    sequence), so it cannot drift from the artwork. This is the answer `--check` used to
+    dig out of a rendered PDF on every run.
+    """
+    fold1 = FOLD_WORDS.get(FOLD_F1, ":".join(FOLD_F1))
+    fold2 = FOLD_WORDS.get(FOLD_F2, ":".join(FOLD_F2))
+    return f"""Layout of the sheet mkcard prints
+
+  {2 * PANEL_W:g} x {2 * PANEL_H:g} in, printed on one side, folded twice to {PANEL_W:g} x {PANEL_H:g} in
+
+    +---------------+---------------+
+    |  FRONT COVER  |  credit line  |   top half
+    |               |  (optional)   |
+    +---------------+---------------+
+    |  inside left  |  MESSAGE      |   bottom half
+    |               |               |
+    +---------------+---------------+
+
+  front      top-left quadrant, drawn rotated 180 so the first fold turns it upright
+  back       the unprinted reverse of the paper — ink on the upper-right never shows
+  inside-L   bottom-left quadrant
+  inside-R   bottom-right quadrant, where the message lands
+  top-right  blank unless `credit` is set; that line is printed upside down
+
+Fold  1. {fold1}
+      2. {fold2}
+"""
+
 
 ORNAMENTS = {
     # 40x40 boxes, filled with the accent colour
@@ -315,11 +353,28 @@ def image_report(path: Path, margin: float = 0.0) -> str:
     return f"image {w}x{h}px -> ~{dpi} dpi on the cover ({note})"
 
 
+class LayoutAction(argparse.Action):
+    """Print the layout verbatim and exit.
+
+    Not argparse's own `version` action: that one pushes the text through the help
+    formatter, which re-wraps paragraphs and mangles the little sheet diagram.
+    """
+
+    def __init__(self, option_strings, dest, help=None):   # noqa: A002 - argparse API
+        super().__init__(option_strings, dest, nargs=0, help=help)
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        sys.stdout.write(layout_text())
+        parser.exit(0)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Build a foldable 4.25x5.5 card PDF from YAML.")
     ap.add_argument("yaml", type=Path, help="card description, e.g. card.yaml")
     ap.add_argument("--version", action="version", version=f"mkcard {__version__}",
                     help="print the version and exit")
+    ap.add_argument("--layout", action=LayoutAction,
+                    help="print the sheet layout and exit")
     ap.add_argument("--out", type=Path, help="override the PDF path")
     ap.add_argument("--print", dest="do_print", action="store_true", help="send it to the printer")
     ap.add_argument("--printer", default=os.environ.get("CARD_PRINTER", ""),
