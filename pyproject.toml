@@ -1,6 +1,6 @@
 [project]
 name = "mkcard"
-version = "0.1.17"
+version = "0.1.18"
 description = "Make 4.25 x 5.5 quad fold card"
 readme = "README.md"
 authors = [
@@ -25,12 +25,6 @@ dev = [
     "pytest>=9",
     "pytest-cov>=7",
 ]
-build = [
-    "pyinstaller>=6.22",
-]
-
-[tool.uv]
-default-groups = ["dev", "build"]
 
 [project.scripts]
 mkcard = "mkcard.mkcard:main"

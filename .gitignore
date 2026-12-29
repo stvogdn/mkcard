@@ -12,7 +12,6 @@ wheels/
 
 # Project files
 /data
-# mkcard.spec is the PyInstaller recipe for the shipped macOS binary, so keep it
 .coverage
 .pytest_cache/
 htmlcov/
