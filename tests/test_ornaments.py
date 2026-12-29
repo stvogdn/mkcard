@@ -14,10 +14,7 @@ import pytest
 from mkcard.mkcard import ORNAMENTS, Card, build_html
 
 IMAGE = Path(__file__).resolve().parent.parent / "examples" / "holiday" / "christmas-tree.png"
-DOCUMENTED = {
-    "heart", "sparkle", "star", "tree", "snowflake", "bell", "gift", "balloons",
-    "flower", "egg", "none",
-}
+DOCUMENTED = {"heart", "star", "tree", "snowflake", "none"}
 
 
 def html_with(ornament: str) -> str:
@@ -78,7 +75,7 @@ def test_unknown_ornament_names_the_alternatives():
         html_with("reindeer")
     message = str(info.value)
     assert "ornament must be one of" in message
-    assert "snowflake" in message and "balloons" in message
+    assert "snowflake" in message and "tree" in message
 
 
 def test_ornament_is_case_insensitive():

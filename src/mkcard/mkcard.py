@@ -39,8 +39,7 @@ card.toml:
     focus = "50% 50%"                 # optional object-position, e.g. "50% 20%"
     accent = "#A8302F"                # optional, colours the ornament + last line
     last_line_accent = true           # last message line in accent italic (default true)
-    ornament = "heart"                # heart | sparkle | star | tree | snowflake | bell |
-                                      # gift | balloons | flower | egg | none
+    ornament = "heart"                # heart | star | tree | snowflake | none
     text_size = 17                    # message point size (default 17)
     credit = "Created by mkcard."     # optional; small line, centred at the top of the
                                       # upper-right quadrant, printed upside down
@@ -113,17 +112,11 @@ NOTE_GAP_IN = 0.30
 ORNAMENTS = {
     # 40x40 viewBox. Filled shapes take the accent colour from the wrapping <g>;
     # line-art entries set fill="none" stroke="currentColor" so they inherit it too.
-    # Names are ordered loosely by occasion: love, celebration, winter, spring, autumn.
+    # Five shapes: the everyday ones — love, celebration, winter — and none.
     "heart": '<path d="M20 36C20 36 2 23.5 2 12.4 2 6 5.9 1.6 12.1 1.6c3.6 0 6.4 1.9 7.9 4.4 1.5-2.5 4.3-4.4 7.9-4.4C34.1 1.6 38 6 38 12.4 38 23.5 20 36 20 36Z"/>',
-    "sparkle": '<path d="M20 1C21.6 13.2 26.8 18.4 39 20 26.8 21.6 21.6 26.8 20 39 18.4 26.8 13.2 21.6 1 20 13.2 18.4 18.4 13.2 20 1Z"/>',
     "star": '<path d="M20 2L24.4 13.9 37.1 14.4 27.1 22.3 30.6 34.6 20 27.5 9.4 34.6 12.9 22.3 2.9 14.4 15.6 13.9Z"/>',
     "tree": '<path d="M20 3L27.5 13.5H23.8L29.5 21.5H25.4L31.5 30H22.6V36.5H17.4V30H8.5L14.6 21.5H10.5L16.2 13.5H12.5Z"/>',
     "snowflake": '<path d="M20.0 3.5L20.0 36.5M20.0 7.5L16.2 4.3M20.0 7.5L23.8 4.3M20.0 32.5L23.8 35.7M20.0 32.5L16.2 35.7M34.3 11.8L5.7 28.2M30.8 13.8L31.7 8.8M30.8 13.8L35.5 15.5M9.2 26.2L8.3 31.2M9.2 26.2L4.5 24.5M34.3 28.2L5.7 11.8M30.8 26.2L35.5 24.5M30.8 26.2L31.7 31.2M9.2 13.8L4.5 15.5M9.2 13.8L8.3 8.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>',
-    "bell": '<path d="M20 5.5C13.5 5.5 11.5 11 11.5 17C11.5 22 10 26 7.5 28.5H32.5C30 26 28.5 22 28.5 17C28.5 11 26.5 5.5 20 5.5Z"/><circle cx="20" cy="31.6" r="2.6"/>',
-    "gift": '<path d="M8 17.5h24v17H8z"/><path d="M17.6 17.5h4.8v17h-4.8z" fill="#fff"/><path d="M8 23.4h24v4.2H8z" fill="#fff"/><path transform="rotate(-24 20 12)" d="M20 12c-3.6 0-6.6-1.4-6.6-3.6S16.4 5.4 20 12Z"/><path transform="rotate(24 20 12)" d="M20 12c3.6 0 6.6-1.4 6.6-3.6S23.6 5.4 20 12Z"/>',
-    "balloons": '<circle cx="14" cy="12.5" r="6.2"/><circle cx="26.4" cy="15.6" r="5.3"/><circle cx="20.6" cy="7.8" r="4.5"/><path d="M14 18.7c0 4-3 7-3 12M26.4 20.9c0 3.6 2.4 6 2.4 10.5M20.6 12.3c0 4 1.6 7 1.6 11" fill="none" stroke="currentColor" stroke-width="1.3"/>',
-    "flower": '<path transform="rotate(0 20 20)" d="M20 20.6c-4.1 0-7.1-4.3-7.1-9.1C12.9 6.8 16 3 20 3s7.1 3.8 7.1 8.5c0 4.8-3 9.1-7.1 9.1Z"/><path transform="rotate(72 20 20)" d="M20 20.6c-4.1 0-7.1-4.3-7.1-9.1C12.9 6.8 16 3 20 3s7.1 3.8 7.1 8.5c0 4.8-3 9.1-7.1 9.1Z"/><path transform="rotate(144 20 20)" d="M20 20.6c-4.1 0-7.1-4.3-7.1-9.1C12.9 6.8 16 3 20 3s7.1 3.8 7.1 8.5c0 4.8-3 9.1-7.1 9.1Z"/><path transform="rotate(216 20 20)" d="M20 20.6c-4.1 0-7.1-4.3-7.1-9.1C12.9 6.8 16 3 20 3s7.1 3.8 7.1 8.5c0 4.8-3 9.1-7.1 9.1Z"/><path transform="rotate(288 20 20)" d="M20 20.6c-4.1 0-7.1-4.3-7.1-9.1C12.9 6.8 16 3 20 3s7.1 3.8 7.1 8.5c0 4.8-3 9.1-7.1 9.1Z"/><circle cx="20" cy="20" r="2.1" fill="#fff"/>',
-    "egg": '<ellipse cx="20" cy="21" rx="8.6" ry="11.2"/><path d="M12.6 22.4l2.4-3 2.5 3 2.5-3 2.5 3 2.5-3 2.5 3 2.4 3" fill="none" stroke="#fff" stroke-width="1.6"/>',
     "none": "",
 }
 

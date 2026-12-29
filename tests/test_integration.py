@@ -42,7 +42,7 @@ def test_complete_card_definition(tmp_path):
         'focus = "40% 50%"\n'
         'accent = "#FF0000"\n'
         "last_line_accent = true\n"
-        'ornament = "sparkle"\n'
+        'ornament = "star"\n'
         "text_size = 20\n"
         'credit = "Created by mkcard."\n'
         "credit_top = 1.1\n"
@@ -62,7 +62,7 @@ def test_complete_card_definition(tmp_path):
     assert card.focus == "40% 50%"
     assert card.accent == "#FF0000"
     assert card.last_line_accent is True
-    assert card.ornament == "sparkle"
+    assert card.ornament == "star"
     assert card.text_size == 20
     assert card.credit == "Created by mkcard."
     assert card.credit_top == 1.1
