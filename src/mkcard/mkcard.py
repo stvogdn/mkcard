@@ -436,7 +436,6 @@ def main(argv=None) -> int:
     print(f"wrote {out}")
     print(f"  {sheet_info(out) or '(page size unavailable)'}")
     print(f"  {image_report(card.image, card.margin)}")
-    print("  layout: cover = top-left quadrant (pre-rotated), message = bottom-right")
 
     if args.notes:
         notes = out.with_name("HOW-TO-PRINT.txt")
