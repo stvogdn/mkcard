@@ -39,7 +39,7 @@ card.toml:
     focus = "50% 50%"                 # optional object-position, e.g. "50% 20%"
     accent = "#A8302F"                # optional, colours the ornament + last line
     last_line_accent = true           # last message line in accent italic (default true)
-    ornament = "heart"                # heart | star | tree | snowflake | none
+    ornament = "heart"                # heart | sparkle | star | tree | snowflake | none
     text_size = 17                    # message point size (default 17)
     credit = "Created by mkcard."     # optional; small line, centred at the top of the
                                       # upper-right quadrant, printed upside down
@@ -109,8 +109,9 @@ NOTE_TOP_IN = CREDIT_TOP_IN
 ORNAMENTS = {
     # 40x40 viewBox. Filled shapes take the accent colour from the wrapping <g>;
     # line-art entries set fill="none" stroke="currentColor" so they inherit it too.
-    # Five shapes: the everyday ones — love, celebration, winter — and none.
+    # Six shapes: love, celebration, winter, and none.
     "heart": '<path d="M20 36C20 36 2 23.5 2 12.4 2 6 5.9 1.6 12.1 1.6c3.6 0 6.4 1.9 7.9 4.4 1.5-2.5 4.3-4.4 7.9-4.4C34.1 1.6 38 6 38 12.4 38 23.5 20 36 20 36Z"/>',
+    "sparkle": '<path d="M20 1C21.6 13.2 26.8 18.4 39 20 26.8 21.6 21.6 26.8 20 39 18.4 26.8 13.2 21.6 1 20 13.2 18.4 18.4 13.2 20 1Z"/>',
     "star": '<path d="M20 2L24.4 13.9 37.1 14.4 27.1 22.3 30.6 34.6 20 27.5 9.4 34.6 12.9 22.3 2.9 14.4 15.6 13.9Z"/>',
     "tree": '<path d="M20 3L27.5 13.5H23.8L29.5 21.5H25.4L31.5 30H22.6V36.5H17.4V30H8.5L14.6 21.5H10.5L16.2 13.5H12.5Z"/>',
     "snowflake": '<path d="M20.0 3.5L20.0 36.5M20.0 7.5L16.2 4.3M20.0 7.5L23.8 4.3M20.0 32.5L23.8 35.7M20.0 32.5L16.2 35.7M34.3 11.8L5.7 28.2M30.8 13.8L31.7 8.8M30.8 13.8L35.5 15.5M9.2 26.2L8.3 31.2M9.2 26.2L4.5 24.5M34.3 28.2L5.7 11.8M30.8 26.2L35.5 24.5M30.8 26.2L31.7 31.2M9.2 13.8L4.5 15.5M9.2 13.8L8.3 8.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>',

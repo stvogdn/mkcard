@@ -14,7 +14,7 @@ import pytest
 from mkcard.mkcard import ORNAMENTS, Card, build_html
 
 IMAGE = Path(__file__).resolve().parent.parent / "examples" / "holiday" / "christmas-tree.png"
-DOCUMENTED = {"heart", "star", "tree", "snowflake", "none"}
+DOCUMENTED = {"heart", "sparkle", "star", "tree", "snowflake", "none"}
 
 
 def html_with(ornament: str) -> str:

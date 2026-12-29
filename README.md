@@ -46,7 +46,7 @@ frame = false                    # optional hairline rule around an inset image
 focus = "50% 50%"                # optional object-position, e.g. "50% 20%"
 accent = "#A8302F"               # optional; ornament and last-line colour
 last_line_accent = true          # last line in accent italic (default true)
-ornament = "heart"               # heart | star | tree | snowflake | none
+ornament = "heart"               # heart | sparkle | star | tree | snowflake | none
 text_size = 17                   # message point size
 credit = "Created by mkcard."    # optional; 7.5pt line on the card's back
 credit_top = 0.9                 # optional; inches from the sheet's top edge
@@ -57,8 +57,8 @@ back_note = "Printed at home"    # optional; 12pt note on the back, centred abov
 ## Ornaments
 
 One small shape in the accent colour sits above the rule on the inside message panel:
-`heart`, `star`, `tree`, `snowflake`, or `none`. Names are case-insensitive; anything
-else exits with the list of valid ones.
+`heart`, `sparkle`, `star`, `tree`, `snowflake`, or `none`. Names are case-insensitive;
+anything else exits with the list of valid ones.
 
 ## Credit and notes
 
