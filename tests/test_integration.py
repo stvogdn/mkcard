@@ -1,194 +1,125 @@
-"""Integration tests for mkcard."""
+"""Integration tests for mkcard: a real card.toml through the real loader."""
 
+import shutil
 from pathlib import Path
 
-from mkcard.mkcard import _mini_yaml
+import pytest
+
+from mkcard.mkcard import Card, build_html, load_config, notes_text
+
+EXAMPLES = Path(__file__).resolve().parent.parent / "examples" / "holiday"
+IMAGE = EXAMPLES / "christmas-tree.png"
 
 
-class TestIntegration:
-    """Integration tests for complete workflows."""
-
-    def test_load_committed_example(self):
-        """Test that the committed example card still parses."""
-        example = Path(__file__).parent.parent / "examples" / "holiday" / "card.yaml"
-        # no existence guard: the example is tracked, so its absence is a failure
-        assert example.is_file(), f"missing committed example: {example}"
-        content = example.read_text()
-        result = _mini_yaml(content)
-        # Should have all required fields
-        assert "image" in result
-        assert "message" in result
-        assert "output" in result
-        # Specific example values
-        assert result["image"] == "christmas-tree.png"
-        assert result["title"] == "Holiday card"
-        assert result["output"] == "card-holiday.pdf"
-        assert result["message"].startswith("Happy Holidays")
-        assert result["ornament"] == "tree"
-
-    def test_yaml_to_float_conversion(self):
-        """Test that margin values can be converted to float."""
-        yaml = """
-margin: 0.5
-image: test.png
-"""
-        result = _mini_yaml(yaml)
-        # Margin should be parseable as float
-        margin_float = float(result["margin"])
-        assert margin_float == 0.5
-
-    def test_complete_card_definition(self):
-        """Test a complete, realistic card definition."""
-        yaml = """
-image: ~/Desktop/photo.png
-message: |
-  Happy New Year
-  2026
-output: newyear.pdf
-title: New Year Card
-fit: cover
-margin: 0.5
-frame: false
-focus: 50% 50%
-accent: "#FF0000"
-last_line_accent: true
-ornament: sparkle
-text_size: 20
-"""
-        result = _mini_yaml(yaml)
-
-        # Check all fields parsed correctly
-        assert result["image"] == "~/Desktop/photo.png"
-        assert "Happy New Year" in result["message"]
-        assert result["output"] == "newyear.pdf"
-        assert result["title"] == "New Year Card"
-        assert result["fit"] == "cover"
-        assert float(result["margin"]) == 0.5
-        assert result["frame"] is False
-        assert result["focus"] == "50% 50%"
-        assert result["accent"] == "#FF0000"
-        assert result["last_line_accent"] is True
-        assert result["ornament"] == "sparkle"
-        assert result["text_size"] == 20
+def test_committed_example_parses():
+    """Test that the committed example card still parses."""
+    path = EXAMPLES / "card.toml"
+    # no existence guard: the example is tracked, so its absence is a failure
+    assert path.is_file(), f"missing committed example: {path}"
+    card = Card.from_mapping(load_config(path), EXAMPLES)
+    assert card.image == IMAGE.resolve()
+    assert card.title == "Holiday card"
+    assert card.output == "card-holiday.pdf"
+    assert card.message.startswith("Happy Holidays")
+    assert card.ornament == "tree"
+    assert card.margin == 0.5
+    assert card.accent == "#A8302F"
+    assert card.credit == "Created by mkcard."
 
 
-class TestYAMLComments:
-    """Specific tests for comment handling (the bug we fixed)."""
+def test_complete_card_definition(tmp_path):
+    """Every documented key round-trips from TOML to Card."""
+    shutil.copyfile(IMAGE, tmp_path / "photo.png")
+    path = tmp_path / "card.toml"
+    path.write_text(
+        'image = "photo.png"\n'
+        'message = """\nHappy New Year\n2026\n"""\n'
+        'output = "newyear.pdf"\n'
+        'title = "New Year Card"\n'
+        'fit = "cover"\n'
+        "margin = 0.5\n"
+        "frame = false\n"
+        'focus = "40% 50%"\n'
+        'accent = "#FF0000"\n'
+        "last_line_accent = true\n"
+        'ornament = "star"\n'
+        "text_size = 20\n"
+        'credit = "Created by mkcard."\n'
+        "credit_top = 1.1\n"
+        'inside_note = "With love, El"\n'
+        'back_note = "Printed on the OfficeJet"\n',
+        encoding="utf-8",
+    )
+    card = Card.from_mapping(load_config(path), tmp_path)
 
-    def test_comment_bug_fixed_margin(self):
-        """Test that the original bug is fixed for margin values."""
-        yaml = "margin: 0.5          # half-inch white border on all four sides"
-        result = _mini_yaml(yaml)
-        # Should be just "0.5", not including the comment
-        assert result["margin"] == "0.5"
-        assert "#" not in result["margin"]
-        # Should be convertible to float
-        assert float(result["margin"]) == 0.5
-
-    def test_comment_bug_fixed_text_size(self):
-        """Test that the bug is fixed for text_size."""
-        yaml = "text_size: 17        # message point size (default 17)"
-        result = _mini_yaml(yaml)
-        assert result["text_size"] == 17
-        assert isinstance(result["text_size"], int)
-
-    def test_comment_with_quoted_color(self):
-        """Test that quoted color values preserve # but strip comments."""
-        yaml = 'accent: "#A8302F"    # optional; ornament and last-line colour'
-        result = _mini_yaml(yaml)
-        assert result["accent"] == "#A8302F"
-        # Should not have the comment after the color
-        assert "optional" not in result["accent"]
-
-    def test_inline_comments_stripped_from_simple_values(self):
-        """Test inline comments are stripped from unquoted simple values."""
-        test_cases = [
-            ("image: test.png    # the image file", "image", "test.png"),
-            ("output: card.pdf   # output filename", "output", "card.pdf"),
-            ("fit: cover         # fill strategy", "fit", "cover"),
-            ("focus: 50% 50%     # focus point", "focus", "50% 50%"),
-        ]
-        for yaml_line, key, expected in test_cases:
-            result = _mini_yaml(yaml_line)
-            assert result[key] == expected, f"Failed for {yaml_line}"
-
-    def test_all_parameters_with_comments(self):
-        """Test all parameters with inline comments."""
-        yaml = """image: ~/Desktop/photo.png
-message: |
-  Test message
-output: test.pdf
-title: Test Card
-fit: cover
-margin: 0.5
-frame: false
-focus: 50% 50%
-accent: "#A8302F"
-last_line_accent: true
-ornament: heart
-text_size: 17
-"""
-        result = _mini_yaml(yaml)
-        # Verify basic parsing worked
-        assert result["image"] == "~/Desktop/photo.png"
-        assert "Test message" in result["message"]
-        assert result["title"] == "Test Card"
-        assert result["accent"] == "#A8302F"
+    assert card.image == (tmp_path / "photo.png").resolve()
+    assert card.message.splitlines() == ["Happy New Year", "2026"]
+    assert card.output == "newyear.pdf"
+    assert card.title == "New Year Card"
+    assert card.fit == "cover"
+    assert card.margin == 0.5
+    assert card.frame is False
+    assert card.focus == "40% 50%"
+    assert card.accent == "#FF0000"
+    assert card.last_line_accent is True
+    assert card.ornament == "star"
+    assert card.text_size == 20
+    assert card.credit == "Created by mkcard."
+    assert card.credit_top == 1.1
+    assert card.inside_note == "With love, El"
+    assert card.back_note == "Printed on the OfficeJet"
 
 
-class TestYAMLRobustness:
-    """Test that YAML parser is robust against various inputs."""
-
-    def test_various_boolean_formats(self):
-        """Test various boolean value formats."""
-        test_cases = [
-            ("enabled: true", "enabled", True),
-            ("enabled: false", "enabled", False),
-            ("enabled: True", "enabled", True),
-            ("enabled: False", "enabled", False),
-            ("enabled: TRUE", "enabled", True),
-            ("enabled: FALSE", "enabled", False),
-        ]
-        for yaml, key, expected in test_cases:
-            result = _mini_yaml(yaml)
-            assert result[key] is expected
-
-    def test_quoted_vs_unquoted_numbers(self):
-        """Test that quoted numbers become strings."""
-        yaml = """
-unquoted: 42
-quoted: "42"
-"""
-        result = _mini_yaml(yaml)
-        assert result["unquoted"] == 42
-        assert isinstance(result["unquoted"], int)
-        assert result["quoted"] == "42"
-        assert isinstance(result["quoted"], str)
-
-    def test_empty_lines_and_whitespace(self):
-        """Test handling of various whitespace scenarios."""
-        yaml = """
-
-key1: value1
+def test_toml_comments_are_not_part_of_the_value(tmp_path):
+    shutil.copyfile(IMAGE, tmp_path / "photo.png")
+    path = tmp_path / "card.toml"
+    path.write_text(
+        'image = "photo.png"   # relative to this file\n'
+        'message = "hello"\n'
+        "margin = 0.5          # half-inch white border\n"
+        'accent = "#A8302F"    # colour code\n',
+        encoding="utf-8",
+    )
+    card = Card.from_mapping(load_config(path), tmp_path)
+    assert card.margin == 0.5
+    assert card.accent == "#A8302F"
 
 
-key2: value2
+def test_missing_message_names_the_file():
+    with pytest.raises(SystemExit) as info:
+        Card.from_mapping({"image": str(IMAGE)}, source="card.toml")
+    assert "card.toml: missing required key 'message'" in str(info.value)
 
 
-"""
-        result = _mini_yaml(yaml)
-        assert len(result) == 2
-        assert result["key1"] == "value1"
-        assert result["key2"] == "value2"
+def test_missing_image_file_is_reported(tmp_path):
+    with pytest.raises(SystemExit) as info:
+        Card.from_mapping({"image": "nope.png", "message": "hi"}, tmp_path)
+    assert "image not found" in str(info.value)
 
-    def test_comment_only_lines(self):
-        """Test that comment-only lines are ignored."""
-        yaml = """
-# This is a pure comment line
-# Another comment
-key: value
-# More comments
-"""
-        result = _mini_yaml(yaml)
-        assert len(result) == 1
-        assert result["key"] == "value"
+
+def test_empty_message_is_rejected():
+    with pytest.raises(SystemExit) as info:
+        Card.from_mapping({"image": str(IMAGE), "message": "   \n"}, source="card.toml")
+    assert "message is empty" in str(info.value)
+
+
+def test_bad_toml_is_a_plain_message_not_a_traceback(tmp_path):
+    path = tmp_path / "card.toml"
+    path.write_text('image = "x.png"\nmessage = "unterminated\n', encoding="utf-8")
+    with pytest.raises(SystemExit) as info:
+        load_config(path)
+    assert "card.toml" in str(info.value)
+
+
+def test_example_renders_markup_with_the_message_and_credit():
+    card = Card.from_mapping(load_config(EXAMPLES / "card.toml"), EXAMPLES)
+    markup = build_html(card, card.image.as_uri())
+    assert '<p class="msg">Happy Holidays</p>' in markup
+    assert '<p class="accent">and a bright new year</p>' in markup
+    assert "<span>Created by mkcard.</span>" in markup
+
+
+def test_notes_text_names_the_pdf_and_the_fold():
+    text = notes_text("card-holiday.pdf")
+    assert text.startswith("card-holiday.pdf — print on one side")
+    assert "Fold the TOP half back behind the bottom half." in text

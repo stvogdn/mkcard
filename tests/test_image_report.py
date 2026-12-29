@@ -2,7 +2,8 @@
 
 These exist because Pillow was imported optionally for months: without it installed
 image_report() returned an empty string and `--check` swallowed foldsim's
-ModuleNotFoundError, so nothing failed and nobody noticed the silence.
+ModuleNotFoundError, so nothing failed and nobody noticed the silence. Pillow is now a
+top-level import and the report is never empty.
 """
 
 from pathlib import Path
@@ -48,9 +49,3 @@ def test_margin_raises_effective_dpi(cover):
 
 def test_high_dpi_is_marked_ok(cover):
     assert "(ok)" in image_report(cover, margin=0.5)
-
-
-def test_foldsim_imports_pillow():
-    """foldsim needs Pillow at import time; keep that a hard requirement."""
-    foldsim = pytest.importorskip("mkcard.foldsim")
-    assert hasattr(foldsim, "FLIP")

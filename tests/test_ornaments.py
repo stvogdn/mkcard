@@ -7,20 +7,20 @@ would stop reaching the ornament.
 """
 
 import re
+from pathlib import Path
 
 import pytest
 
-from mkcard.mkcard import ORNAMENTS, build_html
+from mkcard.mkcard import ORNAMENTS, Card, build_html
 
-IMAGE = "file:///tmp/x.png"
-DOCUMENTED = {
-    "heart", "sparkle", "star", "tree", "snowflake", "bell", "gift", "balloons",
-    "flower", "egg", "none",
-}
+IMAGE = Path(__file__).resolve().parent.parent / "examples" / "holiday" / "christmas-tree.png"
+DOCUMENTED = {"heart", "star", "tree", "snowflake", "none"}
 
 
 def html_with(ornament: str) -> str:
-    return build_html({"image": "x.png", "message": "one", "ornament": ornament}, IMAGE)
+    cfg = {"image": str(IMAGE), "message": "one", "ornament": ornament}
+    card = Card.from_mapping(cfg)
+    return build_html(card, card.image.as_uri())
 
 
 def test_documented_ornaments_exist():
@@ -75,7 +75,7 @@ def test_unknown_ornament_names_the_alternatives():
         html_with("reindeer")
     message = str(info.value)
     assert "ornament must be one of" in message
-    assert "snowflake" in message and "balloons" in message
+    assert "snowflake" in message and "tree" in message
 
 
 def test_ornament_is_case_insensitive():
