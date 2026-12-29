@@ -45,6 +45,9 @@ YAML:
                                       # upper-right quadrant, printed upside down
     credit_top: 0.9                   # optional; inches from the sheet's top edge,
                                       # inside the printer's unprintable margin
+    inside_note: With love, El        # optional; 12pt, centred in the lower-left quadrant
+    back_note: |                      # optional; 12pt, upside down in the upper-right
+      Printed on the HP OfficeJet     # quadrant, below the credit line
 """
 from __future__ import annotations
 
@@ -58,7 +61,7 @@ import sys
 from glob import glob
 from pathlib import Path
 
-__version__ = "0.1.16"
+__version__ = "0.1.17"
 
 # Any Chromium-based browser that supports `--headless=new --print-to-pdf` will do.
 # Brave is a first-class option, not a fallback: it renders cards identically to
@@ -84,6 +87,17 @@ PANEL_W, PANEL_H = 4.25, 5.5
 # and 0.75in is the first that does. Sitting text exactly on that boundary invites
 # registration slop, so the default clears it by 0.15in. `credit_top:` overrides it.
 CREDIT_TOP_IN = 0.9
+# The optional notes (inside_note, back_note). 12pt: readable in the hand, and small
+# enough to stay a note rather than compete with the message.
+NOTE_PT = 12
+# How far inside the sheet the notes sit. Sides and bottom keep the usual 0.25in; the top
+# is CREDIT_TOP_IN, because the printer's first visible line is 0.75in down and the extra
+# clears that boundary the same way the credit does.
+NOTE_SIDE_IN = 0.25
+NOTE_TOP_IN = CREDIT_TOP_IN
+# Distance from the credit's top to the back note's top. The credit's 7.5pt line box is
+# about 0.11in tall, so 0.30in leaves roughly a fifth of an inch of air between them.
+NOTE_GAP_IN = 0.30
 # The fold this layout is drawn for. foldsim.py takes exactly this sequence when you want
 # to re-derive which quadrant lands where (see README); `--layout` spells it out from the
 # same constants, and the test suite pins the geometry that goes with it.
@@ -111,15 +125,19 @@ def layout_text() -> str:
     +---------------+---------------+
     |  FRONT COVER  |  BACK         |   top half
     |               |  credit line  |
+    |               |  back note    |
     +---------------+---------------+
     |  inside left  |  MESSAGE      |   bottom half
-    |               |               |
+    |  inside note  |               |
     +---------------+---------------+
 
   front       top-left quadrant, drawn rotated 180 so the first fold turns it upright
   back        top-right quadrant, seen rotated 180 — the credit line lands here
   inside-L    bottom-left quadrant
   inside-R    bottom-right quadrant, where the message lands
+  credit      7.5pt, centred, upside down, {CREDIT_TOP_IN:g}in from the sheet's top edge unless credit_top says otherwise
+  back note   12pt, centred, upside down, {NOTE_GAP_IN:g}in below the credit's top (upper-right quadrant)
+  inside note 12pt, centred in the middle of the printable lower-left quadrant
 
   All four quadrants become faces of the card; the unprinted reverses are what is hidden.
 
@@ -266,6 +284,36 @@ def build_html(cfg: dict, image_uri: str) -> str:
         credit_html = ""
         credit_css = ""
 
+    # Optional notes. inside_note sits in the lower-left quadrant (the card's inside left
+    # page); back_note sits in the upper-right quadrant below the credit, drawn rotated
+    # 180 as a block so it reads upright once the sweep is flipped — line order included.
+    def note_markup(text: str) -> str:
+        return "<br>".join(html.escape(ln.strip()) for ln in text.splitlines() if ln.strip())
+
+    inside_note = str(cfg.get("inside_note", "") or "").strip()
+    back_note = str(cfg.get("back_note", "") or "").strip()
+    back_note_top = (max(NOTE_TOP_IN, credit_top + NOTE_GAP_IN) if credit else NOTE_TOP_IN)
+
+    note_css = ""
+    notes_html = ""
+    if inside_note:
+        notes_html += ('<div class="panel note-panel-l">'
+                       f'<div class="note inside-note">{note_markup(inside_note)}</div></div>')
+    if back_note:
+        notes_html += ('<div class="panel note-panel-r">'
+                       '<div class="note back-note" style="top: '
+                       f'{back_note_top:g}in;">{note_markup(back_note)}</div></div>')
+    if inside_note or back_note:
+        note_css = f"""
+  .note-panel-l {{ left: 0; top: {PANEL_H}in; }}
+  .note-panel-r {{ left: {PANEL_W}in; top: 0; }}
+  .note {{ position: absolute; left: {NOTE_SIDE_IN}in; right: {NOTE_SIDE_IN}in;
+          font-family: "Palatino", "Palatino Linotype", "Georgia", serif;
+          font-size: {NOTE_PT}pt; line-height: 1.5; color: #24201C; text-align: center; }}
+  .inside-note {{ top: 50%; transform: translateY(-50%); }}
+  .back-note {{ transform: rotate(180deg); }}
+"""
+
     box_css = """
   .box { position: absolute; overflow: hidden; display: flex; align-items: center;
          justify-content: center; background: #fff; }
@@ -308,7 +356,7 @@ def build_html(cfg: dict, image_uri: str) -> str:
           line-height: 1.72; color: #24201C; letter-spacing: 0.004em; }}
   .accent {{ font-family: "Palatino", "Palatino Linotype", "Georgia", serif; font-style: italic;
              font-size: {text_size + 1}pt; color: {accent}; margin-top: 0.1in; }}
-{cover_css}{credit_css}</style>
+{cover_css}{credit_css}{note_css}</style>
 </head>
 <body>
 <div class="sheet">
@@ -327,6 +375,8 @@ def build_html(cfg: dict, image_uri: str) -> str:
   </div>
   <!-- UPPER-RIGHT: blank in this fold; carries the optional inverted credit line -->
   {credit_html}
+  <!-- LOWER-LEFT inside note and the back note below the credit -->
+  {notes_html}
 </div>
 </body>
 </html>

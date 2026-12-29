@@ -65,6 +65,9 @@ ornament: heart               # see the ornaments below; default heart
 text_size: 17                 # message point size
 credit: Created by mkcard.    # optional; small inverted line across the top of the
                               # upper-right quadrant
+inside_note: With love, El    # optional; 12pt note in the lower-left quadrant
+back_note: |                  # optional; 12pt note in the upper-right quadrant,
+  Printed on the OfficeJet    # upside down and below the credit
 ```
 
 ## Ornaments
@@ -110,6 +113,35 @@ That quadrant is **the back of the finished card**, and it arrives there rotated
 which is why the line is drawn upside down, so it reads upright on the back. A consequence
 worth knowing: the top edge of the quadrant in sheet terms becomes the bottom edge of the
 card's back, so the credit sits near the bottom of the back, not its top.
+
+## Notes in the corners
+
+Two optional 12 pt notes, for the things that are not the message: a dedication inside,
+printer or paper notes on the back.
+
+```yaml
+inside_note: |                 # lower-left quadrant, upright, centred
+  With love,
+  to the woman I love
+back_note: |                   # upper-right quadrant, upside down, below the credit
+  Set in Palatino, folded by hand,
+  given with very best wishes
+```
+
+- **`inside_note`** sits in the printable area of the **lower-left** quadrant — the card's
+  inside left page — centred horizontally and vertically, keeping 0.25 in from the sheet's
+  left edge and clearing the bottom edge.
+- **`back_note`** sits in the **upper-right** quadrant, in the same upside-down orientation
+  as the credit, **0.3 in below the credit's top edge** so the two never touch. With no
+  `credit` there is nothing to sit below, so it starts at the printable top instead. Moving
+  the credit with `credit_top` moves the note with it.
+- Both are 12 pt in the message's serif, plain ink, centred, and every line break in the
+  YAML is preserved. Long lines wrap inside the quadrant's printable width.
+- Neither field is required, and leaving them out changes nothing.
+
+Because the upper-right quadrant is the card's back arriving rotated 180°, the note that
+sits *below* the credit on the sheet lands *above* it on the finished back — the same
+geometry that puts the credit near the bottom of the back.
 
 ## Fold this layout expects
 
