@@ -1,7 +1,9 @@
 """Tests for the two optional notes: inside_note and back_note.
 
 inside_note lands in the printable area of the lower-left quadrant. back_note lands in
-the upper-right quadrant, rotated 180 degrees like the credit, and below it.
+the upper-right quadrant, rotated 180 degrees like the credit, and centred in the
+printable area above the credit line (below it on the sheet, since the back is that
+quadrant rotated 180).
 """
 
 from pathlib import Path
@@ -10,9 +12,9 @@ import pytest
 
 from mkcard.mkcard import (
     CREDIT_TOP_IN,
-    NOTE_GAP_IN,
     NOTE_PT,
     NOTE_SIDE_IN,
+    NOTE_TOP_IN,
     PANEL_H,
     PANEL_W,
     Card,
@@ -63,32 +65,40 @@ def test_back_note_is_rendered_in_the_upper_right_panel():
     assert f".note-panel-r {{ left: {PANEL_W}in; top: 0; }}" in markup
 
 
-def test_back_note_is_rotated_180_degrees():
+def test_back_note_is_rotated_180_degrees_about_its_centre():
     markup = html_for(back_note="Printed with mkcard")
-    assert ".back-note { transform: rotate(180deg); }" in markup
+    assert ".back-note { transform: translateY(-50%) rotate(180deg); }" in markup
 
 
-def test_back_note_sits_below_the_credit():
+def test_back_note_is_centred_vertically_above_the_credit_line():
+    """Sheet coords: the region above the credit on the back runs from the credit's
+    top edge to the quadrant's bottom edge, and the note's centre is its centre."""
     markup = html_for(credit="Created by mkcard.", back_note="Printed with mkcard")
-    expected = CREDIT_TOP_IN + NOTE_GAP_IN
+    expected = (CREDIT_TOP_IN + PANEL_H) / 2
     assert f"top: {expected:g}in;" in markup
-    assert expected > CREDIT_TOP_IN
+    assert CREDIT_TOP_IN < expected < PANEL_H
+
+
+def test_back_note_is_centred_horizontally_in_the_printable_width():
+    markup = html_for(back_note="Printed with mkcard")
+    assert f"left: {NOTE_SIDE_IN}in; right: {NOTE_SIDE_IN}in;" in markup
+    assert "text-align: center" in markup
 
 
 def test_back_note_respects_a_moved_credit():
     markup = html_for(credit="Created", credit_top=1.2, back_note="Printed")
-    assert f"top: {(1.2 + NOTE_GAP_IN):g}in;" in markup
+    assert f"top: {(1.2 + PANEL_H) / 2:g}in;" in markup
 
 
-def test_back_note_alone_starts_at_the_printable_top():
-    """No credit to sit below, so it starts where the credit would have."""
+def test_back_note_alone_centres_in_the_printable_quadrant():
+    """No credit to sit above, so the region starts at the printable top."""
     markup = html_for(back_note="Printed with mkcard")
-    assert f"top: {CREDIT_TOP_IN}in;" in markup
+    assert f"top: {(NOTE_TOP_IN + PANEL_H) / 2:g}in;" in markup
 
 
-def test_back_note_never_starts_above_the_printable_top():
+def test_back_note_never_centres_above_the_printable_top():
     markup = html_for(credit="Created", credit_top=0.1, back_note="Printed")
-    assert f"top: {CREDIT_TOP_IN}in;" in markup
+    assert f"top: {(NOTE_TOP_IN + PANEL_H) / 2:g}in;" in markup
 
 
 # --------------------------------------------------------------------- common

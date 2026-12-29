@@ -46,19 +46,19 @@ frame = false                    # optional hairline rule around an inset image
 focus = "50% 50%"                # optional object-position, e.g. "50% 20%"
 accent = "#A8302F"               # optional; ornament and last-line colour
 last_line_accent = true          # last line in accent italic (default true)
-ornament = "heart"               # heart | star | tree | snowflake | none
+ornament = "heart"               # heart | sparkle | star | tree | snowflake | none
 text_size = 17                   # message point size
 credit = "Created by mkcard."    # optional; 7.5pt line on the card's back
 credit_top = 0.9                 # optional; inches from the sheet's top edge
 inside_note = "With love, El"    # optional; 12pt note on the inside left
-back_note = "Printed at home"    # optional; 12pt note on the back, below the credit
+back_note = "Printed at home"    # optional; 12pt note on the back, centred above the credit
 ```
 
 ## Ornaments
 
 One small shape in the accent colour sits above the rule on the inside message panel:
-`heart`, `star`, `tree`, `snowflake`, or `none`. Names are case-insensitive; anything
-else exits with the list of valid ones.
+`heart`, `sparkle`, `star`, `tree`, `snowflake`, or `none`. Names are case-insensitive;
+anything else exits with the list of valid ones.
 
 ## Credit and notes
 
@@ -70,9 +70,11 @@ first that did — so the default clears that boundary by 0.15 in. Tune per prin
 `credit_top`.
 
 `inside_note` is centred in the lower-left quadrant (the inside left page).
-`back_note` sits in the upper-right quadrant, 0.3 in below the credit's top edge and
-also upside down; with no credit it starts at the printable top. Both are optional,
-12 pt, and keep their line breaks.
+`back_note` sits in the upper-right quadrant, also upside down, centred vertically and
+horizontally in the printable area above the credit line — on the finished back that is
+the space above the credit, which on the sheet is the part of the quadrant between the
+credit's top edge and the quadrant's bottom edge. With no credit it centres in the
+printable quadrant. Both are optional, 12 pt, and keep their line breaks.
 
 ## Fold this layout expects
 

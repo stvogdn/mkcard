@@ -39,7 +39,7 @@ card.toml:
     focus = "50% 50%"                 # optional object-position, e.g. "50% 20%"
     accent = "#A8302F"                # optional, colours the ornament + last line
     last_line_accent = true           # last message line in accent italic (default true)
-    ornament = "heart"                # heart | star | tree | snowflake | none
+    ornament = "heart"                # heart | sparkle | star | tree | snowflake | none
     text_size = 17                    # message point size (default 17)
     credit = "Created by mkcard."     # optional; small line, centred at the top of the
                                       # upper-right quadrant, printed upside down
@@ -48,8 +48,8 @@ card.toml:
     inside_note = "With love, El"     # optional; 12pt, centred in the lower-left quadrant
     back_note = '''
     Printed on the HP OfficeJet
-    '''                               # optional; 12pt, upside down in the upper-right
-                                      # quadrant, below the credit line
+    '''                               # optional; 12pt, upside down, centred in the
+                                      # printable area above the credit line
 """
 from __future__ import annotations
 
@@ -105,15 +105,13 @@ NOTE_PT = 12
 # clears that boundary the same way the credit does.
 NOTE_SIDE_IN = 0.25
 NOTE_TOP_IN = CREDIT_TOP_IN
-# Distance from the credit's top to the back note's top. The credit's 7.5pt line box is
-# about 0.11in tall, so 0.30in leaves roughly a fifth of an inch of air between them.
-NOTE_GAP_IN = 0.30
 
 ORNAMENTS = {
     # 40x40 viewBox. Filled shapes take the accent colour from the wrapping <g>;
     # line-art entries set fill="none" stroke="currentColor" so they inherit it too.
-    # Five shapes: the everyday ones — love, celebration, winter — and none.
+    # Six shapes: love, celebration, winter, and none.
     "heart": '<path d="M20 36C20 36 2 23.5 2 12.4 2 6 5.9 1.6 12.1 1.6c3.6 0 6.4 1.9 7.9 4.4 1.5-2.5 4.3-4.4 7.9-4.4C34.1 1.6 38 6 38 12.4 38 23.5 20 36 20 36Z"/>',
+    "sparkle": '<path d="M20 1C21.6 13.2 26.8 18.4 39 20 26.8 21.6 21.6 26.8 20 39 18.4 26.8 13.2 21.6 1 20 13.2 18.4 18.4 13.2 20 1Z"/>',
     "star": '<path d="M20 2L24.4 13.9 37.1 14.4 27.1 22.3 30.6 34.6 20 27.5 9.4 34.6 12.9 22.3 2.9 14.4 15.6 13.9Z"/>',
     "tree": '<path d="M20 3L27.5 13.5H23.8L29.5 21.5H25.4L31.5 30H22.6V36.5H17.4V30H8.5L14.6 21.5H10.5L16.2 13.5H12.5Z"/>',
     "snowflake": '<path d="M20.0 3.5L20.0 36.5M20.0 7.5L16.2 4.3M20.0 7.5L23.8 4.3M20.0 32.5L23.8 35.7M20.0 32.5L16.2 35.7M34.3 11.8L5.7 28.2M30.8 13.8L31.7 8.8M30.8 13.8L35.5 15.5M9.2 26.2L8.3 31.2M9.2 26.2L4.5 24.5M34.3 28.2L5.7 11.8M30.8 26.2L35.5 24.5M30.8 26.2L31.7 31.2M9.2 13.8L4.5 15.5M9.2 13.8L8.3 8.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>',
@@ -253,14 +251,20 @@ def build_html(card: Card, image_uri: str) -> str:
         credit_css = ""
 
     # Optional notes. inside_note sits in the lower-left quadrant (the card's inside left
-    # page); back_note sits in the upper-right quadrant below the credit, drawn rotated
-    # 180 as a block so it reads upright once the sweep is flipped — line order included.
+    # page); back_note sits in the upper-right quadrant, drawn rotated 180 as a block so it
+    # reads upright once the sweep is flipped — line order included.
     def note_markup(text: str) -> str:
         return "<br>".join(html.escape(ln.strip()) for ln in text.splitlines() if ln.strip())
 
     inside_note = card.inside_note
     back_note = card.back_note
-    back_note_top = (max(NOTE_TOP_IN, credit_top + NOTE_GAP_IN) if credit else NOTE_TOP_IN)
+    # The back note is centred in the printable area above the credit line. The card's
+    # back is this quadrant rotated 180, so "above the credit" on the back is below it on
+    # the sheet: the region runs from the credit's top edge (never above the printable
+    # top) down to the quadrant's bottom edge, and the note's centre is the region's
+    # centre. `translateY(-50%)` puts the block's centre on that line; rotating about the
+    # centre leaves it there.
+    back_note_center = (max(NOTE_TOP_IN, credit_top) + PANEL_H) / 2
 
     note_css = ""
     notes_html = ""
@@ -270,7 +274,7 @@ def build_html(card: Card, image_uri: str) -> str:
     if back_note:
         notes_html += ('<div class="panel note-panel-r">'
                        '<div class="note back-note" style="top: '
-                       f'{back_note_top:g}in;">{note_markup(back_note)}</div></div>')
+                       f'{back_note_center:g}in;">{note_markup(back_note)}</div></div>')
     if inside_note or back_note:
         note_css = f"""
   .note-panel-l {{ left: 0; top: {PANEL_H}in; }}
@@ -279,7 +283,7 @@ def build_html(card: Card, image_uri: str) -> str:
           font-family: "Palatino", "Palatino Linotype", "Georgia", serif;
           font-size: {NOTE_PT}pt; line-height: 1.5; color: #24201C; text-align: center; }}
   .inside-note {{ top: 50%; transform: translateY(-50%); }}
-  .back-note {{ transform: rotate(180deg); }}
+  .back-note {{ transform: translateY(-50%) rotate(180deg); }}
 """
 
     box_css = """
@@ -344,7 +348,7 @@ def build_html(card: Card, image_uri: str) -> str:
   </div>
   <!-- UPPER-RIGHT: blank in this fold; carries the optional inverted credit line -->
   {credit_html}
-  <!-- LOWER-LEFT inside note and the back note below the credit -->
+  <!-- LOWER-LEFT inside note and the back note above the credit line -->
   {notes_html}
 </div>
 </body>
