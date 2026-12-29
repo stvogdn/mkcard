@@ -1,22 +1,30 @@
 """Structural tests for the quadrant layout.
 
-`--check` used to rasterize the PDF and run foldsim on every command, and it printed the
-same four lines every time: the mapping is a property of the CSS and the two fold
-constants, not of the run. These assertions catch what it was guarding against — a moved
-panel, a lost rotation, a resized sheet — in milliseconds, with no renderer, no external
-tool and no Chrome.
+The mapping is a property of the CSS and the fold steps, not of any one run. These
+assertions catch what the retired --check flag and foldsim.py used to re-derive from a
+rendered PDF — a moved panel, a lost rotation, a resized sheet — in milliseconds, with no
+renderer, no external tool and no Chrome.
 """
+
+from pathlib import Path
 
 import pytest
 
-from mkcard.mkcard import FOLD_F1, FOLD_F2, PANEL_H, PANEL_W, build_html, main
+from mkcard.mkcard import FOLD_STEPS, PANEL_H, PANEL_W, Card, build_html, main
 
-IMAGE = "file:///tmp/x.png"
+IMAGE = Path(__file__).resolve().parent.parent / "examples" / "holiday" / "christmas-tree.png"
+
+
+def make_card(**kw) -> Card:
+    cfg = {"image": str(IMAGE), "message": "one\ntwo"}
+    cfg.update(kw)
+    return Card.from_mapping(cfg)
 
 
 @pytest.fixture
 def markup() -> str:
-    return build_html({"image": "x.png", "message": "one\ntwo"}, IMAGE)
+    card = make_card()
+    return build_html(card, card.image.as_uri())
 
 
 def test_sheet_is_letter(markup):
@@ -37,66 +45,34 @@ def test_message_panel_occupies_the_bottom_right(markup):
 
 
 def test_upper_right_quadrant_is_blank_except_for_the_credit():
-    plain = build_html({"image": "x.png", "message": "one"}, IMAGE)
-    assert "credit-panel" not in plain
+    card = make_card(message="one")
+    assert "credit-panel" not in build_html(card, card.image.as_uri())
 
 
-def test_fold_constants_match_the_documented_sequence():
-    """foldsim.py is run by hand with this sequence; keep the two in step."""
-    assert FOLD_F1 == ("h", "top", "back")
-    assert FOLD_F2 == ("v", "left", "front")
+def test_fold_steps_are_the_ones_the_notes_print():
+    assert "TOP half back behind the bottom half" in FOLD_STEPS[0]
+    assert "LEFT edge across to the right" in FOLD_STEPS[1]
 
 
 def test_check_flag_is_gone(capsys):
-    """--check was retired in 0.1.7: the layout is a constant, not a runtime question."""
+    """--check was retired: the layout is a constant, not a runtime question."""
     with pytest.raises(SystemExit) as info:
-        main(["--check", "card.yaml"])
+        main(["--check", "card.toml"])
     assert info.value.code == 2
     assert "--check" not in capsys.readouterr().out
 
 
-# --layout: the same knowledge, printed from the constants instead of derived from a render
-
-def layout_output(capsys) -> str:
+def test_layout_flag_is_gone(capsys):
+    """--layout printed a constant the README already spells out and these tests pin."""
     with pytest.raises(SystemExit) as info:
         main(["--layout"])
-    assert info.value.code == 0
-    captured = capsys.readouterr()
-    assert captured.err == ""
-    return captured.out
+    assert info.value.code == 2
+    assert "--layout" not in capsys.readouterr().out
 
 
-def test_layout_flag_needs_no_card_file(capsys):
-    out = layout_output(capsys)
-    assert out.startswith("Layout of the sheet mkcard prints")
-
-
-def test_layout_flag_shows_the_quadrant_map(capsys):
-    out = layout_output(capsys)
-    for word in ("FRONT COVER", "credit line", "MESSAGE", "inside left"):
-        assert word in out
-
-
-def test_layout_flag_states_the_dimensions_from_the_constants(capsys):
-    out = layout_output(capsys)
-    assert f"{2 * PANEL_W:g} x {2 * PANEL_H:g} in" in out
-    assert f"{PANEL_W:g} x {PANEL_H:g} in" in out
-
-
-def test_layout_flag_spells_out_the_fold(capsys):
-    out = layout_output(capsys)
-    assert "fold the TOP half back behind the bottom half" in out
-    assert "fold the LEFT edge across to the right" in out
-
-
-def test_layout_flag_keeps_the_diagram_intact(capsys):
-    """argparse's version action would re-wrap this; the box is the point."""
-    out = layout_output(capsys)
-    assert "    +---------------+---------------+" in out
-    assert "    |  FRONT COVER  |  BACK         |" in out
-
-
-def test_help_lists_the_layout_flag(capsys):
+def test_help_lists_the_surviving_flags(capsys):
     with pytest.raises(SystemExit):
         main(["--help"])
-    assert "--layout" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    for flag in ("--out", "--notes", "--version"):
+        assert flag in out

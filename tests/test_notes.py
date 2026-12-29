@@ -4,6 +4,8 @@ inside_note lands in the printable area of the lower-left quadrant. back_note la
 the upper-right quadrant, rotated 180 degrees like the credit, and below it.
 """
 
+from pathlib import Path
+
 import pytest
 
 from mkcard.mkcard import (
@@ -13,16 +15,18 @@ from mkcard.mkcard import (
     NOTE_SIDE_IN,
     PANEL_H,
     PANEL_W,
+    Card,
     build_html,
 )
 
-IMAGE = "file:///tmp/x.png"
+IMAGE = Path(__file__).resolve().parent.parent / "examples" / "holiday" / "christmas-tree.png"
 
 
 def html_for(**cfg) -> str:
-    base = {"image": "x.png", "message": "one\ntwo"}
+    base = {"image": str(IMAGE), "message": "one\ntwo"}
     base.update(cfg)
-    return build_html(base, IMAGE)
+    card = Card.from_mapping(base)
+    return build_html(card, card.image.as_uri())
 
 
 # ---------------------------------------------------------------- inside_note

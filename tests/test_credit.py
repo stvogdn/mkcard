@@ -4,17 +4,20 @@
 white-on-dark. These tests pin that, and pin the absence of any background band.
 """
 
+from pathlib import Path
+
 import pytest
 
-from mkcard.mkcard import CREDIT_TOP_IN, build_html
+from mkcard.mkcard import CREDIT_TOP_IN, Card, build_html
 
-IMAGE = "file:///tmp/x.png"
+IMAGE = Path(__file__).resolve().parent.parent / "examples" / "holiday" / "christmas-tree.png"
 
 
 def html_for(**cfg) -> str:
-    base = {"image": "x.png", "message": "one\ntwo"}
+    base = {"image": str(IMAGE), "message": "one\ntwo"}
     base.update(cfg)
-    return build_html(base, IMAGE)
+    card = Card.from_mapping(base)
+    return build_html(card, card.image.as_uri())
 
 
 def test_credit_is_rendered():

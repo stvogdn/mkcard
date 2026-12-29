@@ -7,12 +7,13 @@ would stop reaching the ornament.
 """
 
 import re
+from pathlib import Path
 
 import pytest
 
-from mkcard.mkcard import ORNAMENTS, build_html
+from mkcard.mkcard import ORNAMENTS, Card, build_html
 
-IMAGE = "file:///tmp/x.png"
+IMAGE = Path(__file__).resolve().parent.parent / "examples" / "holiday" / "christmas-tree.png"
 DOCUMENTED = {
     "heart", "sparkle", "star", "tree", "snowflake", "bell", "gift", "balloons",
     "flower", "egg", "none",
@@ -20,7 +21,9 @@ DOCUMENTED = {
 
 
 def html_with(ornament: str) -> str:
-    return build_html({"image": "x.png", "message": "one", "ornament": ornament}, IMAGE)
+    cfg = {"image": str(IMAGE), "message": "one", "ornament": ornament}
+    card = Card.from_mapping(cfg)
+    return build_html(card, card.image.as_uri())
 
 
 def test_documented_ornaments_exist():

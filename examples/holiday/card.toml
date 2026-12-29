@@ -1,0 +1,13 @@
+# Holiday card definition — run: mkcard card.toml --notes
+image = "christmas-tree.png"
+title = "Holiday card"
+message = """
+Happy Holidays
+and a bright new year
+"""
+output = "card-holiday.pdf"
+fit = "cover"
+margin = 0.5
+accent = "#A8302F"
+ornament = "tree"
+credit = "Created by mkcard."
