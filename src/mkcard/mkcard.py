@@ -48,8 +48,8 @@ card.toml:
     inside_note = "With love, El"     # optional; 12pt, centred in the lower-left quadrant
     back_note = '''
     Printed on the HP OfficeJet
-    '''                               # optional; 12pt, upside down in the upper-right
-                                      # quadrant, below the credit line
+    '''                               # optional; 12pt, upside down, centred in the
+                                      # printable area above the credit line
 """
 from __future__ import annotations
 
@@ -105,9 +105,6 @@ NOTE_PT = 12
 # clears that boundary the same way the credit does.
 NOTE_SIDE_IN = 0.25
 NOTE_TOP_IN = CREDIT_TOP_IN
-# Distance from the credit's top to the back note's top. The credit's 7.5pt line box is
-# about 0.11in tall, so 0.30in leaves roughly a fifth of an inch of air between them.
-NOTE_GAP_IN = 0.30
 
 ORNAMENTS = {
     # 40x40 viewBox. Filled shapes take the accent colour from the wrapping <g>;
@@ -253,14 +250,20 @@ def build_html(card: Card, image_uri: str) -> str:
         credit_css = ""
 
     # Optional notes. inside_note sits in the lower-left quadrant (the card's inside left
-    # page); back_note sits in the upper-right quadrant below the credit, drawn rotated
-    # 180 as a block so it reads upright once the sweep is flipped — line order included.
+    # page); back_note sits in the upper-right quadrant, drawn rotated 180 as a block so it
+    # reads upright once the sweep is flipped — line order included.
     def note_markup(text: str) -> str:
         return "<br>".join(html.escape(ln.strip()) for ln in text.splitlines() if ln.strip())
 
     inside_note = card.inside_note
     back_note = card.back_note
-    back_note_top = (max(NOTE_TOP_IN, credit_top + NOTE_GAP_IN) if credit else NOTE_TOP_IN)
+    # The back note is centred in the printable area above the credit line. The card's
+    # back is this quadrant rotated 180, so "above the credit" on the back is below it on
+    # the sheet: the region runs from the credit's top edge (never above the printable
+    # top) down to the quadrant's bottom edge, and the note's centre is the region's
+    # centre. `translateY(-50%)` puts the block's centre on that line; rotating about the
+    # centre leaves it there.
+    back_note_center = (max(NOTE_TOP_IN, credit_top) + PANEL_H) / 2
 
     note_css = ""
     notes_html = ""
@@ -270,7 +273,7 @@ def build_html(card: Card, image_uri: str) -> str:
     if back_note:
         notes_html += ('<div class="panel note-panel-r">'
                        '<div class="note back-note" style="top: '
-                       f'{back_note_top:g}in;">{note_markup(back_note)}</div></div>')
+                       f'{back_note_center:g}in;">{note_markup(back_note)}</div></div>')
     if inside_note or back_note:
         note_css = f"""
   .note-panel-l {{ left: 0; top: {PANEL_H}in; }}
@@ -279,7 +282,7 @@ def build_html(card: Card, image_uri: str) -> str:
           font-family: "Palatino", "Palatino Linotype", "Georgia", serif;
           font-size: {NOTE_PT}pt; line-height: 1.5; color: #24201C; text-align: center; }}
   .inside-note {{ top: 50%; transform: translateY(-50%); }}
-  .back-note {{ transform: rotate(180deg); }}
+  .back-note {{ transform: translateY(-50%) rotate(180deg); }}
 """
 
     box_css = """
@@ -344,7 +347,7 @@ def build_html(card: Card, image_uri: str) -> str:
   </div>
   <!-- UPPER-RIGHT: blank in this fold; carries the optional inverted credit line -->
   {credit_html}
-  <!-- LOWER-LEFT inside note and the back note below the credit -->
+  <!-- LOWER-LEFT inside note and the back note above the credit line -->
   {notes_html}
 </div>
 </body>

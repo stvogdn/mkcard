@@ -51,7 +51,7 @@ text_size = 17                   # message point size
 credit = "Created by mkcard."    # optional; 7.5pt line on the card's back
 credit_top = 0.9                 # optional; inches from the sheet's top edge
 inside_note = "With love, El"    # optional; 12pt note on the inside left
-back_note = "Printed at home"    # optional; 12pt note on the back, below the credit
+back_note = "Printed at home"    # optional; 12pt note on the back, centred above the credit
 ```
 
 ## Ornaments
@@ -70,9 +70,11 @@ first that did — so the default clears that boundary by 0.15 in. Tune per prin
 `credit_top`.
 
 `inside_note` is centred in the lower-left quadrant (the inside left page).
-`back_note` sits in the upper-right quadrant, 0.3 in below the credit's top edge and
-also upside down; with no credit it starts at the printable top. Both are optional,
-12 pt, and keep their line breaks.
+`back_note` sits in the upper-right quadrant, also upside down, centred vertically and
+horizontally in the printable area above the credit line — on the finished back that is
+the space above the credit, which on the sheet is the part of the quadrant between the
+credit's top edge and the quadrant's bottom edge. With no credit it centres in the
+printable quadrant. Both are optional, 12 pt, and keep their line breaks.
 
 ## Fold this layout expects
 
